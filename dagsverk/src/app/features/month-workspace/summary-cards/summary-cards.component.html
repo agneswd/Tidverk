@@ -1,0 +1,74 @@
+<div class="m3-metric-banner">
+  <!-- Metric 1: Worked Hours -->
+  <div class="metric-item">
+    <div class="metric-icon-box">
+      <mat-icon class="metric-icon">schedule</mat-icon>
+    </div>
+    <div class="metric-info">
+      <span class="metric-label">Worked Time</span>
+      <div class="metric-value-row">
+        <span class="metric-val">{{ state.summary().workedHours | number:'1.2-2' }}</span>
+        <span class="metric-target">/ {{ state.summary().expectedHours | number:'1.2-2' }}h</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="metric-divider"></div>
+
+  <!-- Metric 2: Overtime & OB -->
+  <div class="metric-item">
+    <div class="metric-icon-box">
+      <mat-icon class="metric-icon">more_time</mat-icon>
+    </div>
+    <div class="metric-info">
+      <span class="metric-label">Overtime & OB</span>
+      <div class="metric-value-row">
+        <span class="metric-val">{{ state.summary().overtimeHours | number:'1.2-2' }}h</span>
+        <span class="metric-sub">
+          {{ state.settings().overtimeCompensation.mode === OvertimeCompensationMode.CompTime ? 'Comp-Time' : 'Paid' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="metric-divider"></div>
+
+  <!-- Metric 3: Time Balance -->
+  <div class="metric-item">
+    <div class="metric-icon-box">
+      <mat-icon class="metric-icon">balance</mat-icon>
+    </div>
+    <div class="metric-info">
+      <span class="metric-label">Time Balance</span>
+      <div class="metric-value-row">
+        <span class="metric-val">
+          {{ formatMinutes(state.summary().closingBalanceMinutes) }}
+        </span>
+        <span class="metric-sub">
+          (Delta: {{ state.summary().monthlyDifferenceMinutes >= 0 ? '+' : '' }}{{ formatMinutes(state.summary().monthlyDifferenceMinutes) }})
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="metric-divider"></div>
+
+  <!-- Metric 4: Estimated Net Pay -->
+  <div class="metric-item">
+    <div class="metric-icon-box">
+      <mat-icon class="metric-icon">payments</mat-icon>
+    </div>
+    <div class="metric-info">
+      <span class="metric-label">Estimated Net Pay</span>
+      <div class="metric-value-row">
+        @if (state.taxEstimate().isAvailable) {
+          <span class="metric-val">{{ state.taxEstimate().estimatedNetPay | number:'1.0-0' }} {{ state.settings().currencyPreference }}</span>
+          <span class="metric-sub">Gross: {{ state.summary().grossSalary | number:'1.0-0' }}</span>
+        } @else {
+          <span class="metric-val">{{ state.summary().grossSalary | number:'1.0-0' }} {{ state.settings().currencyPreference }}</span>
+          <span class="metric-sub">Gross</span>
+        }
+      </div>
+    </div>
+  </div>
+</div>

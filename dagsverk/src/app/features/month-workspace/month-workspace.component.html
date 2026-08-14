@@ -1,0 +1,33 @@
+<div class="workspace-page">
+  <!-- Top Metric Summary Banner -->
+  <app-summary-cards></app-summary-cards>
+
+  <!-- Views & Side Sheet Container -->
+  <div class="views-wrapper">
+    <mat-sidenav-container class="workspace-sidenav-container" autosize>
+      <!-- Main Content: Ledger Table or Calendar Grid -->
+      <mat-sidenav-content class="workspace-main-content">
+        @if (state.activeView() === MonthViewPreference.Ledger) {
+          <app-ledger-view></app-ledger-view>
+        } @else {
+          <app-calendar-view></app-calendar-view>
+        }
+      </mat-sidenav-content>
+
+      <!-- Standard M3 Side Sheet: Day Editor -->
+      <mat-sidenav
+        position="end"
+        mode="side"
+        [opened]="state.isEditorOpen()"
+        class="editor-side-sheet"
+      >
+        <app-day-editor
+          [entry]="state.selectedEntry()"
+          [settings]="state.settings()"
+          (save)="state.saveEntry($event)"
+          (close)="state.closeEditor()"
+        ></app-day-editor>
+      </mat-sidenav>
+    </mat-sidenav-container>
+  </div>
+</div>

@@ -1,0 +1,196 @@
+<div class="m3-side-sheet">
+  <!-- Sheet Header -->
+  <div class="sheet-header">
+    <div class="header-titles">
+      <h3 class="date-title">{{ formattedDateTitle }}</h3>
+      @if (holidayName) {
+        <span class="holiday-tag">
+          <mat-icon class="holiday-icon">celebration</mat-icon>
+          <span>{{ holidayName }}</span>
+        </span>
+      }
+    </div>
+    <button mat-icon-button class="close-btn" (click)="onClose()" matTooltip="Close (Esc)">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Sheet Scrollable Body -->
+  <div class="sheet-body">
+    <!-- Status Segmented Button Toggle -->
+    <div class="form-group">
+      <label class="group-label">Status</label>
+      <mat-button-toggle-group
+        class="status-toggle-group"
+        [value]="status()"
+        (change)="status.set($event.value)"
+        hideSingleSelectionIndicator="true"
+      >
+        <mat-button-toggle [value]="WorkEntryStatus.Worked">
+          <mat-icon class="toggle-icon">work</mat-icon>
+          <span>Worked</span>
+        </mat-button-toggle>
+        <mat-button-toggle [value]="WorkEntryStatus.Off">
+          <mat-icon class="toggle-icon">beach_access</mat-icon>
+          <span>Day Off</span>
+        </mat-button-toggle>
+        <mat-button-toggle [value]="WorkEntryStatus.Incomplete">
+          <mat-icon class="toggle-icon">remove_circle_outline</mat-icon>
+          <span>Clear</span>
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    <!-- 1. WORKED FIELDS -->
+    @if (status() === WorkEntryStatus.Worked) {
+      <div class="form-group">
+        <label class="group-label">Working Hours</label>
+        <div class="time-inputs-row">
+          <mat-form-field appearance="outline" class="time-field" subscriptSizing="dynamic">
+            <mat-label>Start Time</mat-label>
+            <input
+              matInput
+              [value]="startTime()"
+              (input)="startTime.set($any($event.target).value)"
+              (blur)="onTimeBlur('start', $any($event.target).value)"
+              placeholder="08:00"
+            />
+            <mat-icon matPrefix>login</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="time-field" subscriptSizing="dynamic">
+            <mat-label>End Time</mat-label>
+            <input
+              matInput
+              [value]="endTime()"
+              (input)="endTime.set($any($event.target).value)"
+              (blur)="onTimeBlur('end', $any($event.target).value)"
+              placeholder="16:30"
+            />
+            <mat-icon matPrefix>logout</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <!-- Presets -->
+        <div class="presets-row">
+          <span class="presets-label">Presets:</span>
+          <button type="button" class="preset-pill" (click)="setStartTime('08:00'); setEndTime('16:30')">08:00–16:30</button>
+          <button type="button" class="preset-pill" (click)="setStartTime('08:30'); setEndTime('17:00')">08:30–17:00</button>
+          <button type="button" class="preset-pill" (click)="setStartTime('09:00'); setEndTime('17:30')">09:00–17:30</button>
+        </div>
+      </div>
+
+      <!-- Unpaid Lunch Chips -->
+      <div class="form-group">
+        <label class="group-label">Unpaid Lunch</label>
+        <mat-chip-listbox
+          aria-label="Unpaid lunch duration"
+          [value]="lunchMinutes()"
+          (change)="lunchMinutes.set($event.value)"
+        >
+          <mat-chip-option [value]="0">None (0m)</mat-chip-option>
+          <mat-chip-option [value]="30">30 min</mat-chip-option>
+          <mat-chip-option [value]="45">45 min</mat-chip-option>
+          <mat-chip-option [value]="60">60 min</mat-chip-option>
+        </mat-chip-listbox>
+      </div>
+
+      <!-- Project Selector -->
+      <div class="form-group">
+        <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+          <mat-label>Project</mat-label>
+          <mat-select [value]="projectName()" (selectionChange)="projectName.set($event.value)">
+            @for (p of state.projects(); track p.id) {
+              <mat-option [value]="p.name">
+                <div class="proj-option-row">
+                  <span class="color-dot" [style.background-color]="p.color || '#0B57D0'"></span>
+                  <span>{{ p.name }}</span>
+                </div>
+              </mat-option>
+            }
+          </mat-select>
+          <mat-icon matPrefix>folder</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <!-- Hours & Pay Summary Box -->
+      <div class="summary-box">
+        <div class="summary-line">
+          <span class="label">Total Day Hours</span>
+          <span class="value">{{ workedHours | number:'1.2-2' }}h</span>
+        </div>
+        @if (dailyPay.total > 0) {
+          <div class="summary-line sub">
+            <span>Estimated Gross Pay:</span>
+            <strong>{{ dailyPay.total | number:'1.0-0' }} {{ state.settings().currencyPreference }}</strong>
+          </div>
+        }
+      </div>
+
+      <!-- Notes Field -->
+      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+        <mat-label>Notes (optional)</mat-label>
+        <textarea
+          matInput
+          rows="2"
+          [value]="notes()"
+          (input)="notes.set($any($event.target).value)"
+          placeholder="Task notes..."
+        ></textarea>
+      </mat-form-field>
+    }
+
+    <!-- 2. DAY OFF FIELDS -->
+    @if (status() === WorkEntryStatus.Off) {
+      <div class="form-group">
+        <label class="group-label">Absence Reason</label>
+        <mat-chip-listbox
+          aria-label="Absence reason"
+          [value]="notes()"
+          (change)="notes.set($event.value)"
+        >
+          @for (reason of dayOffReasons; track reason) {
+            <mat-chip-option [value]="reason">{{ reason }}</mat-chip-option>
+          }
+        </mat-chip-listbox>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+        <mat-label>Additional Notes (optional)</mat-label>
+        <textarea
+          matInput
+          rows="2"
+          [value]="notes()"
+          (input)="notes.set($any($event.target).value)"
+          placeholder="Reason details..."
+        ></textarea>
+      </mat-form-field>
+    }
+
+    <!-- 3. CLEAR / INCOMPLETE EMPTY STATE -->
+    @if (status() === WorkEntryStatus.Incomplete) {
+      <div class="empty-state-box">
+        <mat-icon class="empty-icon">schedule</mat-icon>
+        <h4>No Time Logged</h4>
+        <p>This date is currently marked as unlogged or incomplete.</p>
+        <button mat-stroked-button color="primary" class="log-standard-btn" (click)="onSetStandardHours()">
+          <mat-icon>add</mat-icon>
+          <span>Log Standard Hours (8h)</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Sheet Footer -->
+  <div class="sheet-footer">
+    <button mat-flat-button color="primary" class="save-action-btn" (click)="onSave()">
+      <mat-icon>check</mat-icon>
+      <span>Save Entry</span>
+    </button>
+    <button mat-button class="cancel-action-btn" (click)="onClose()">
+      Cancel
+    </button>
+  </div>
+</div>

@@ -1,0 +1,225 @@
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  min-height: 56px;
+  background-color: var(--md-sys-color-surface);
+  border-bottom: 1px solid var(--md-sys-color-divider);
+  padding: 0 16px;
+  user-select: none;
+  z-index: 100;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 204px; // Aligns with 220px drawer with padding
+
+  .brand-logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+
+    .logo-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+    color: var(--md-sys-color-on-surface);
+  }
+}
+
+.center-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-controls-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  .nav-arrow-btn {
+    width: 36px;
+    height: 36px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .month-picker-btn {
+    height: 36px;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+
+    .dropdown-caret {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      margin-left: 2px;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+  }
+
+  .today-btn {
+    height: 36px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 0 14px;
+    margin-left: 4px;
+    border-color: var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface);
+  }
+}
+
+.divider-vertical {
+  width: 1px;
+  height: 24px;
+  background-color: var(--md-sys-color-divider);
+}
+
+.m3-view-toggle {
+  border-radius: 8px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  height: 36px;
+  display: flex;
+
+  mat-button-toggle {
+    height: 34px;
+    padding: 0 12px;
+    border: none;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+
+    .toggle-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      margin-right: 6px;
+    }
+
+    &.mat-button-toggle-checked {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      font-weight: 600;
+    }
+  }
+}
+
+.actions-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .catchup-btn {
+    height: 36px;
+    border-radius: 18px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 500;
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      margin-right: 6px;
+    }
+  }
+
+  .action-icon-btn {
+    width: 36px;
+    height: 36px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+}
+
+.window-controls {
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+  gap: 2px;
+
+  .win-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover {
+      background-color: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+    }
+
+    &.close:hover {
+      background-color: var(--md-sys-color-error);
+      color: var(--md-sys-color-on-error);
+    }
+  }
+}
+
+.menu-year-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+
+  .year-num {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+  }
+}
+
+.months-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 8px;
+
+  .month-grid-item {
+    font-size: 12px;
+    border-radius: 6px;
+    text-align: center;
+    padding: 6px 10px;
+    height: 32px;
+
+    &.active-month {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      font-weight: 600;
+    }
+  }
+}

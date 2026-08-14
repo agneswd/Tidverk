@@ -1,0 +1,31 @@
+<aside class="app-sidebar-drawer">
+  <mat-nav-list class="m3-nav-list">
+    @for (item of navItems; track item.route) {
+      <a
+        mat-list-item
+        [routerLink]="item.route"
+        routerLinkActive="m3-nav-active"
+        #rla="routerLinkActive"
+        [activated]="rla.isActive"
+        class="m3-nav-item"
+      >
+        <span
+          matListItemIcon
+          class="material-symbols-outlined nav-icon"
+          [class.filled]="rla.isActive"
+        >
+          {{ item.icon }}
+        </span>
+        <span matListItemTitle class="nav-title">{{ item.label }}</span>
+      </a>
+    }
+  </mat-nav-list>
+
+  <div class="sidebar-footer">
+    <mat-divider></mat-divider>
+    <div class="footer-info">
+      <span class="app-version">Dagsverk v1.0</span>
+      <span class="db-badge">Local SQLite</span>
+    </div>
+  </div>
+</aside>

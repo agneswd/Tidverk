@@ -1,0 +1,200 @@
+.projects-page-container {
+  height: 100%;
+  padding: 24px 32px;
+  overflow-y: auto;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 24px;
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--md-sys-color-on-surface-variant);
+    margin-top: 2px;
+  }
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.add-project-card,
+.projects-list-card {
+  background-color: var(--md-sys-color-surface);
+  border: 1px solid var(--md-sys-color-divider);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--m3-elevation-1);
+}
+
+.card-heading {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+  margin-bottom: 16px;
+}
+
+.form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .full-width {
+    width: 100%;
+  }
+
+  .color-picker-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    .picker-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .swatches-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+
+      .swatch-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: transform 0.15s ease;
+
+        &:hover {
+          transform: scale(1.15);
+        }
+
+        &.selected {
+          border-color: var(--md-sys-color-on-surface);
+          transform: scale(1.1);
+        }
+      }
+    }
+  }
+
+  .submit-btn {
+    height: 38px;
+    border-radius: 8px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+}
+
+.projects-list-card {
+  .projects-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .project-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background-color: var(--md-sys-color-surface-container-low);
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: var(--md-sys-color-surface-container-high);
+    }
+
+    &.archived {
+      opacity: 0.5;
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .color-indicator {
+        width: 6px;
+        height: 32px;
+        border-radius: 3px;
+      }
+
+      .name-info {
+        .title-line {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          .project-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--md-sys-color-on-surface);
+          }
+
+          .default-badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 6px;
+            background-color: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+          }
+        }
+
+        .status-line {
+          font-size: 11px;
+          color: var(--md-sys-color-on-surface-variant);
+        }
+      }
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      .make-default-btn {
+        height: 28px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 0 8px;
+      }
+
+      .action-btn {
+        width: 32px;
+        height: 32px;
+        color: var(--md-sys-color-on-surface-variant);
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+        }
+
+        &:hover {
+          color: var(--md-sys-color-on-surface);
+        }
+
+        &.delete:hover {
+          color: var(--md-sys-color-error);
+        }
+      }
+    }
+  }
+}

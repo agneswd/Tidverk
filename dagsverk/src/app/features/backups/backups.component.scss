@@ -1,0 +1,120 @@
+.backups-container {
+  height: 100%;
+  padding: 24px 32px;
+  overflow-y: auto;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 24px;
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--md-sys-color-on-surface-variant);
+    margin-top: 2px;
+  }
+}
+
+.cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.m3-info-card,
+.m3-action-card {
+  background-color: var(--md-sys-color-surface);
+  border: 1px solid var(--md-sys-color-divider);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--m3-elevation-1);
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+
+    .icon-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+
+      .card-icon {
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+      }
+    }
+
+    .title-group {
+      h3 {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--md-sys-color-on-surface);
+      }
+
+      p {
+        font-size: 12px;
+        color: var(--md-sys-color-on-surface-variant);
+        margin-top: 1px;
+      }
+    }
+  }
+
+  .card-desc {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+}
+
+.actions-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+
+  .backup-btn,
+  .restore-btn {
+    height: 38px;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0 16px;
+  }
+}
+
+.backup-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .banner-text {
+    font-family: monospace;
+    word-break: break-all;
+  }
+}

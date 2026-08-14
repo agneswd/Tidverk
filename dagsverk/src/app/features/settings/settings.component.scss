@@ -1,0 +1,244 @@
+.settings-container {
+  height: 100%;
+  padding: 24px 32px;
+  overflow-y: auto;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--md-sys-color-on-surface-variant);
+    margin-top: 2px;
+  }
+
+  .save-all-btn {
+    height: 38px;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0 16px;
+  }
+}
+
+.m3-tabs {
+  .tab-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
+  }
+}
+
+.tab-pane {
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-card {
+  background-color: var(--md-sys-color-surface);
+  border: 1px solid var(--md-sys-color-divider);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--m3-elevation-1);
+
+  .section-heading {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .section-subtitle {
+    font-size: 12px;
+    color: var(--md-sys-color-on-surface-variant);
+    margin: 2px 0 16px;
+  }
+}
+
+.inputs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+
+  .wide-field {
+    grid-column: 1 / -1;
+  }
+}
+
+.small-field {
+  width: 200px;
+}
+
+.prefix-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.suffix-label {
+  font-size: 11px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.weekdays-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+
+  .group-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+}
+
+.holiday-switch {
+  margin-top: 12px;
+}
+
+.mode-toggle {
+  display: flex;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  margin-bottom: 16px;
+
+  mat-button-toggle {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+
+    .mode-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+      margin-bottom: 2px;
+    }
+
+    .toggle-text {
+      strong {
+        font-size: 13px;
+      }
+      p {
+        font-size: 11px;
+        color: var(--md-sys-color-on-surface-variant);
+        margin-top: 1px;
+      }
+    }
+
+    &.mat-button-toggle-checked {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+  }
+}
+
+.card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+
+  .add-band-btn {
+    height: 32px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+}
+
+.bands-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .band-item {
+    display: grid;
+    grid-template-columns: 1.5fr 1.5fr 1fr 1fr 1.2fr 1fr 36px;
+    gap: 8px;
+    align-items: center;
+    background-color: var(--md-sys-color-surface-container-low);
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+}
+
+.tax-preview-panel {
+  margin-top: 16px;
+  background-color: var(--md-sys-color-surface-container-low);
+  border-radius: 8px;
+  padding: 14px 16px;
+
+  .preview-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+
+    .preview-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: var(--md-sys-color-primary);
+    }
+
+    .title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface);
+    }
+  }
+
+  .preview-body {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+
+    .preview-gross {
+      width: 200px;
+    }
+
+    .preview-results {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      .res-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--md-sys-color-on-surface-variant);
+
+        strong {
+          color: var(--md-sys-color-on-surface);
+        }
+
+        &.net strong {
+          color: var(--md-sys-color-primary);
+          font-weight: 700;
+        }
+      }
+    }
+  }
+}

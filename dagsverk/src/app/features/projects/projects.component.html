@@ -1,0 +1,94 @@
+<div class="projects-page-container">
+  <div class="page-header">
+    <h2 class="page-title">Projects</h2>
+    <p class="page-subtitle">Organize your time entries by client or workstream</p>
+  </div>
+
+  <div class="projects-grid">
+    <!-- Add Project Form Card -->
+    <div class="add-project-card">
+      <h3 class="card-heading">Add New Project</h3>
+
+      <div class="form-fields">
+        <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+          <mat-label>Project Name</mat-label>
+          <input
+            matInput
+            [value]="newProjectName()"
+            (input)="newProjectName.set($any($event.target).value)"
+            placeholder="e.g. Client Alpha"
+          />
+        </mat-form-field>
+
+        <div class="color-picker-group">
+          <span class="picker-label">Color Tag</span>
+          <div class="swatches-row">
+            @for (c of availableColors; track c) {
+              <button
+                type="button"
+                class="swatch-btn"
+                [style.background-color]="c"
+                [class.selected]="newProjectColor() === c"
+                (click)="newProjectColor.set(c)"
+                aria-label="Color option"
+              ></button>
+            }
+          </div>
+        </div>
+
+        <button
+          mat-flat-button
+          color="primary"
+          class="submit-btn"
+          [disabled]="!newProjectName().trim()"
+          (click)="onAddProject()"
+        >
+          <mat-icon>add</mat-icon>
+          <span>Add Project</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Existing Projects List -->
+    <div class="projects-list-card">
+      <div class="list-header">
+        <h3 class="card-heading">Active Projects ({{ state.projects().length }})</h3>
+      </div>
+
+      <div class="projects-items">
+        @for (project of state.projects(); track project.id) {
+          <div class="project-row" [class.archived]="!project.isActive">
+            <div class="row-left">
+              <span class="color-indicator" [style.background-color]="project.color || '#0B57D0'"></span>
+              <div class="name-info">
+                <div class="title-line">
+                  <span class="project-name">{{ project.name }}</span>
+                  @if (project.isDefault) {
+                    <span class="default-badge">Default</span>
+                  }
+                </div>
+                <span class="status-line">{{ project.isActive ? 'Active' : 'Archived' }}</span>
+              </div>
+            </div>
+
+            <div class="row-actions">
+              @if (!project.isDefault) {
+                <button mat-button class="make-default-btn" (click)="onSetDefault(project)">
+                  Set Default
+                </button>
+
+                <button mat-icon-button class="action-btn" (click)="onToggleActive(project)" [matTooltip]="project.isActive ? 'Archive' : 'Restore'">
+                  <mat-icon>{{ project.isActive ? 'archive' : 'unarchive' }}</mat-icon>
+                </button>
+
+                <button mat-icon-button class="action-btn delete" (click)="onDelete(project)" matTooltip="Delete">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

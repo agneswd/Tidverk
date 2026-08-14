@@ -1,0 +1,67 @@
+<div class="m3-calendar-container">
+  <!-- Weekday Header -->
+  <div class="calendar-header-row">
+    @for (day of weekdays; track day) {
+      <div class="weekday-cell">{{ day }}</div>
+    }
+  </div>
+
+  <!-- Calendar Days Grid -->
+  <div class="calendar-grid">
+    @for (cell of calendarCells(); track cell.date) {
+      <div
+        class="calendar-cell"
+        [class.outside-month]="!cell.isCurrentMonth"
+        [class.is-today]="cell.isToday"
+        [class.is-weekend]="cell.isWeekend"
+        [class.is-holiday]="cell.holidayName"
+        [class.is-selected]="cell.date === state.selectedDate()"
+        (click)="onCellClick(cell)"
+      >
+        <!-- Cell Top: Day Num + Holiday / Quick Add -->
+        <div class="cell-top">
+          <div class="day-number" [class.today-badge]="cell.isToday">
+            {{ cell.dayOfMonth }}
+          </div>
+
+          <div class="top-right-indicators">
+            @if (cell.holidayName) {
+              <mat-icon class="holiday-icon" [matTooltip]="cell.holidayName">
+                celebration
+              </mat-icon>
+            }
+            <mat-icon class="hover-add-icon">add</mat-icon>
+          </div>
+        </div>
+
+        <!-- Cell Body: Events -->
+        <div class="cell-body">
+          @if (cell.status === WorkEntryStatus.Worked && cell.workedHours > 0) {
+            <div class="calendar-event-chip worked">
+              <div class="event-title">
+                <span class="time">{{ cell.startTime }}–{{ cell.endTime }}</span>
+                <span class="hours">{{ cell.workedHours | number:'1.2-2' }}h</span>
+              </div>
+              @if (cell.projectName) {
+                <div class="event-sub">
+                  <span class="dot" [style.background-color]="getProjectColor(cell.projectName)"></span>
+                  <span class="name">{{ cell.projectName }}</span>
+                </div>
+              }
+            </div>
+          } @else if (cell.status === WorkEntryStatus.Off) {
+            <div class="calendar-event-chip off">
+              <mat-icon class="off-icon">beach_access</mat-icon>
+              <span>Day Off</span>
+            </div>
+          } @else if (cell.isCurrentMonth && cell.isScheduledWorkday && cell.date < state.todayString()) {
+            <div class="unlogged-hint">
+              <span class="dot"></span>
+              <span>Unlogged</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
