@@ -179,6 +179,7 @@
   <data name="TimeBalance" xml:space="preserve"><value>TIME BALANCE</value></data>
   <data name="Timesheet" xml:space="preserve"><value>Timesheet</value></data>
   <data name="Today" xml:space="preserve"><value>Today</value></data>
+  <data name="ThroughToday" xml:space="preserve"><value>Through today</value></data>
   <data name="ToggleSidebar" xml:space="preserve"><value>Toggle sidebar</value></data>
   <data name="Upcoming" xml:space="preserve"><value>Upcoming</value></data>
   <data name="UseNormalWorkday" xml:space="preserve"><value>Use normal workday</value></data>

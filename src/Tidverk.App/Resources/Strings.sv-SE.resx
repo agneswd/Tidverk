@@ -179,6 +179,7 @@
   <data name="TimeBalance" xml:space="preserve"><value>TIDSSALDO</value></data>
   <data name="Timesheet" xml:space="preserve"><value>Tidrapport</value></data>
   <data name="Today" xml:space="preserve"><value>Idag</value></data>
+  <data name="ThroughToday" xml:space="preserve"><value>Till och med idag</value></data>
   <data name="ToggleSidebar" xml:space="preserve"><value>Visa eller dölj sidofältet</value></data>
   <data name="Upcoming" xml:space="preserve"><value>Kommande</value></data>
   <data name="UseNormalWorkday" xml:space="preserve"><value>Använd normal arbetsdag</value></data>

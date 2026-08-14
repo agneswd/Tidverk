@@ -189,7 +189,7 @@ public sealed partial class MainWindowViewModel : ObservableObject {
 
     public string TimeBalanceDescription => IsPaidOvertime
         ? localization.Get("PaidOvertimeExcludedFromBalance")
-        : localization.Get("AfterThisMonth");
+        : localization.Get(IsCurrentMonth ? "ThroughToday" : "AfterThisMonth");
 
     public string BalanceText => FormatSignedHours(IsMonthUnstarted ? MonthlyOpeningBalance : summary?.ClosingBalanceMinutes ?? 0);
 

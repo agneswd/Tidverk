@@ -77,6 +77,7 @@ public sealed class MainWindowViewModelTests {
         Assert.False(viewModel.HasMissingDays);
         Assert.Empty(viewModel.PayLines);
         Assert.Equal("+0.0 h", viewModel.BalanceText);
+        Assert.Equal("Through today", viewModel.TimeBalanceDescription);
 
         viewModel.StartMonthCommand.Execute(null);
 
