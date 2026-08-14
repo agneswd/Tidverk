@@ -330,25 +330,26 @@ public static class MonthlyCalculator {
             month.ExpectedMinutesOverride);
         DateOnly monthStart = new(month.Year, month.Month, 1);
         DateOnly monthEnd = new(month.Year, month.Month, DateTime.DaysInMonth(month.Year, month.Month));
-        if (through is null || through >= monthEnd) {
-            return expected;
-        }
-
-        if (through < monthStart) {
+        bool fullMonth = through is null || through >= monthEnd;
+        if (!fullMonth && through < monthStart) {
             return Minutes.Zero;
         }
 
         IReadOnlyList<DateOnly> workdays = ExpectedHoursCalculator.GetExpectedWorkdays(
             month.Year, month.Month, expectedHours, holidays);
-        int elapsedWorkdays = workdays.Count(date => date <= through);
+        int elapsedWorkdays = fullMonth ? workdays.Count : workdays.Count(date => date <= through);
         if (month.ExpectedMinutesOverride is not null) {
+            if (fullMonth) {
+                return expected;
+            }
+
             return new(decimal.ToInt32(decimal.Round(
                 expected.Value * (decimal)elapsedWorkdays / workdays.Count,
                 MidpointRounding.AwayFromZero)));
         }
 
-        DateOnly lastIncluded = through.Value;
-        int adjusted = elapsedWorkdays * expectedHours.DailyMinutes.Value;
+        DateOnly lastIncluded = fullMonth ? monthEnd : through!.Value;
+        int adjusted = fullMonth ? expected.Value : elapsedWorkdays * expectedHours.DailyMinutes.Value;
         foreach (WorkEntry entry in entries.Where(entry => entry.Date <= lastIncluded && entry.ScheduledMinutesOverride is not null)) {
             adjusted -= expectedHours.ExpectedMinutes(entry.Date, holidays).Value;
             adjusted += entry.ScheduledMinutesOverride!.Value;

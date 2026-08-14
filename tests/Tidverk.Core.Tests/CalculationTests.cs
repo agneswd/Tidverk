@@ -100,6 +100,24 @@ public sealed class CalculationTests {
     }
 
     [Fact]
+    public void Scheduled_hours_override_adjusts_current_and_completed_months() {
+        WorkEntry shortDay = WorkEntry.CreateWorked(
+            new DateOnly(2026, 6, 3),
+            new TimeOnly(8, 0),
+            new TimeOnly(12, 0),
+            0,
+            scheduledMinutesOverride: 4 * 60);
+
+        MonthlySummary current = MonthlyCalculator.Calculate(
+            new MonthRecord(2026, 6), [shortDay], EightHourWeek, new HourlySalary(202m), new DateOnly(2026, 6, 3));
+        MonthlySummary completed = MonthlyCalculator.Calculate(
+            new MonthRecord(2026, 6), [shortDay], EightHourWeek, new HourlySalary(202m), new DateOnly(2026, 7, 1));
+
+        Assert.Equal(20m, current.ExpectedHours);
+        Assert.Equal(172m, completed.ExpectedHours);
+    }
+
+    [Fact]
     public void Public_holiday_exclusion_changes_expected_hours_only_when_configured() {
         var holidays = new SwedishHolidayService();
         var excluding = new ExpectedHoursSettings(8m, EightHourWeek.WorkingWeekdays, excludePublicHolidays: true);
