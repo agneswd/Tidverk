@@ -97,7 +97,7 @@ public sealed class ExcelExportTests {
             [overtimeEntry, shortEntry],
             ExpectedHoursSettings.Standard,
             new HourlySalary(202m),
-            new DateOnly(2026, 7, 3));
+            new DateOnly(2026, 8, 1));
         ReportExportRequest request = new(2026, 7, "Alex Nilsson", "Employer", [overtimeEntry, shortEntry], summary);
 
         try {
@@ -191,7 +191,7 @@ public sealed class ExcelExportTests {
             [entry],
             ExpectedHoursSettings.Standard,
             new HourlySalary(202m),
-            new DateOnly(2026, 7, 2),
+            new DateOnly(2026, 8, 1),
             overtimeCompensation: compensation);
         ReportExportRequest request = new(
             2026, 7, "Alex", "Employer", [entry], summary,
@@ -232,7 +232,7 @@ public sealed class ExcelExportTests {
             [entry],
             ExpectedHoursSettings.Standard,
             new HourlySalary(200m),
-            new DateOnly(2026, 7, 2),
+            new DateOnly(2026, 8, 1),
             overtimeCompensation: paidOvertime);
         ReportExportRequest request = new(
             2026, 7, "Alex", "Employer", [entry], summary,

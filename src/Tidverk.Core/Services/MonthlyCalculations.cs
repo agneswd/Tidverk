@@ -273,7 +273,8 @@ public static class MonthlyCalculator {
         Dictionary<DateOnly, WorkEntry> entriesByDate = entries
             .Where(entry => entry.Date.Year == month.Year && entry.Date.Month == month.Month)
             .ToDictionary(entry => entry.Date);
-        Minutes expectedMinutes = CalculateExpectedMinutes(month, entriesByDate.Values, expectedHours, holidays);
+        Minutes fullExpectedMinutes = CalculateExpectedMinutes(month, entriesByDate.Values, expectedHours, holidays);
+        Minutes expectedMinutes = CalculateExpectedMinutes(month, entriesByDate.Values, expectedHours, holidays, today);
         DateOnly[] missingPastDays = ExpectedHoursCalculator
             .GetExpectedWorkdays(month.Year, month.Month, expectedHours, holidays)
             .Where(date => date < today && IsUnfilled(entriesByDate, date))
@@ -289,7 +290,7 @@ public static class MonthlyCalculator {
         if (salary.Type == SalaryType.Hourly &&
             overtime.Mode == OvertimeCompensationMode.CompTime &&
             salary.HourlyPayBasis == HourlyPayBasis.MonthlyExpectedHours) {
-            ordinaryPaidMinutes = new(Math.Min(totals.Worked.Value, expectedMinutes.Value));
+            ordinaryPaidMinutes = new(Math.Min(totals.Worked.Value, fullExpectedMinutes.Value));
             grossSalary = SalaryCalculator.GrossSalary(ordinaryPaidMinutes, salary.HourlySalary) + totals.ObPay;
         }
 
@@ -319,19 +320,36 @@ public static class MonthlyCalculator {
         MonthRecord month,
         IEnumerable<WorkEntry> entries,
         ExpectedHoursSettings expectedHours,
-        ISwedishHolidayService holidays) {
+        ISwedishHolidayService holidays,
+        DateOnly? through = null) {
         Minutes expected = ExpectedHoursCalculator.CalculateExpectedMinutes(
             month.Year,
             month.Month,
             expectedHours,
             holidays,
             month.ExpectedMinutesOverride);
-        if (month.ExpectedMinutesOverride is not null) {
+        DateOnly monthStart = new(month.Year, month.Month, 1);
+        DateOnly monthEnd = new(month.Year, month.Month, DateTime.DaysInMonth(month.Year, month.Month));
+        if (through is null || through >= monthEnd) {
             return expected;
         }
 
-        int adjusted = expected.Value;
-        foreach (WorkEntry entry in entries.Where(entry => entry.ScheduledMinutesOverride is not null)) {
+        if (through < monthStart) {
+            return Minutes.Zero;
+        }
+
+        IReadOnlyList<DateOnly> workdays = ExpectedHoursCalculator.GetExpectedWorkdays(
+            month.Year, month.Month, expectedHours, holidays);
+        int elapsedWorkdays = workdays.Count(date => date <= through);
+        if (month.ExpectedMinutesOverride is not null) {
+            return new(decimal.ToInt32(decimal.Round(
+                expected.Value * (decimal)elapsedWorkdays / workdays.Count,
+                MidpointRounding.AwayFromZero)));
+        }
+
+        DateOnly lastIncluded = through.Value;
+        int adjusted = elapsedWorkdays * expectedHours.DailyMinutes.Value;
+        foreach (WorkEntry entry in entries.Where(entry => entry.Date <= lastIncluded && entry.ScheduledMinutesOverride is not null)) {
             adjusted -= expectedHours.ExpectedMinutes(entry.Date, holidays).Value;
             adjusted += entry.ScheduledMinutesOverride!.Value;
         }

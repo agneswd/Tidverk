@@ -53,7 +53,7 @@ public sealed class CalculationTests {
 
         Assert.Equal(new[] { new DateOnly(2026, 6, 3) }, summary.MissingPastDays);
         Assert.Equal(1, summary.MissingPastDayCount);
-        Assert.Equal(60 + 480 - 22 * 8 * 60, summary.ClosingBalanceMinutes);
+        Assert.Equal(60 + 480 - 4 * 8 * 60, summary.ClosingBalanceMinutes);
     }
 
     [Fact]
@@ -72,7 +72,31 @@ public sealed class CalculationTests {
             new MonthRecord(2026, 6), [entry], EightHourWeek, new HourlySalary(200m), new DateOnly(2026, 6, 7));
 
         Assert.Equal(240, summary.WorkedMinutes.Value);
-        Assert.Equal(22 * 8 * 60, summary.ExpectedMinutes.Value);
+        Assert.Equal(5 * 8 * 60, summary.ExpectedMinutes.Value);
+    }
+
+    [Fact]
+    public void Current_month_balance_only_subtracts_expected_hours_through_today() {
+        (int Day, int Minutes)[] shifts = [
+            (3, 480), (4, 480), (5, 480), (6, 480), (7, 480),
+            (10, 540), (11, 480), (12, 690), (13, 810)
+        ];
+        WorkEntry[] entries = shifts.Select(shift => WorkEntry.CreateWorked(
+            new DateOnly(2026, 8, shift.Day),
+            new TimeOnly(8, 0),
+            new TimeOnly(8, 0).AddMinutes(shift.Minutes + 30),
+            30)).ToArray();
+
+        MonthlySummary summary = MonthlyCalculator.Calculate(
+            new MonthRecord(2026, 8, expectedMinutesOverride: 154 * 60),
+            entries,
+            EightHourWeek,
+            new HourlySalary(202m),
+            new DateOnly(2026, 8, 14));
+
+        Assert.Equal(82m, summary.WorkedHours);
+        Assert.Equal(220m / 3m, summary.ExpectedHours);
+        Assert.Equal(520, summary.ClosingBalanceMinutes);
     }
 
     [Fact]
@@ -105,7 +129,7 @@ public sealed class CalculationTests {
             [entry],
             EightHourWeek,
             new HourlySalary(200m),
-            new DateOnly(2026, 6, 2));
+            new DateOnly(2026, 7, 1));
 
         Assert.Equal(600, summary.ExpectedMinutes.Value);
         Assert.Equal(-120, summary.MonthlyDifferenceMinutes);
@@ -124,7 +148,7 @@ public sealed class CalculationTests {
             [entry],
             EightHourWeek,
             new HourlySalary(200m),
-            new DateOnly(2026, 6, 2));
+            new DateOnly(2026, 7, 1));
 
         Assert.Equal(60, summary.OpeningBalanceMinutes);
         Assert.Equal(60, summary.MonthlyDifferenceMinutes);
@@ -138,7 +162,7 @@ public sealed class CalculationTests {
             [],
             EightHourWeek,
             new HourlySalary(200m),
-            new DateOnly(2026, 6, 2));
+            new DateOnly(2026, 7, 1));
 
         Assert.Equal(0, summary.WorkedMinutes.Value);
         Assert.Equal(0m, summary.GrossSalary);
@@ -203,7 +227,7 @@ public sealed class CalculationTests {
             [tenHourDay, sevenAndHalfHourDay],
             EightHourWeek,
             new HourlySalary(202m),
-            new DateOnly(2026, 7, 3));
+            new DateOnly(2026, 8, 1));
 
         Assert.Equal(17.5m, summary.WorkedHours);
         Assert.Equal(15.5m, summary.RegularHours);
@@ -261,7 +285,7 @@ public sealed class CalculationTests {
             [tenHourDay],
             EightHourWeek,
             new HourlySalary(200m),
-            new DateOnly(2026, 7, 2),
+            new DateOnly(2026, 8, 1),
             overtimeCompensation: paidOvertime);
 
         Assert.Equal(2m, summary.OvertimeHours);
@@ -289,7 +313,7 @@ public sealed class CalculationTests {
             [entry],
             EightHourWeek,
             new HourlySalary(100m),
-            new DateOnly(2026, 7, 2),
+            new DateOnly(2026, 8, 1),
             overtimeCompensation: policy);
 
         Assert.Equal(8m, summary.RegularHours);
@@ -324,7 +348,7 @@ public sealed class CalculationTests {
             [entry],
             schedule,
             salary,
-            new DateOnly(2026, 7, 2),
+            new DateOnly(2026, 8, 1),
             overtimeCompensation: compensation);
 
         Assert.Equal(24_246m, salary.FullTimeMonthlySalary);
