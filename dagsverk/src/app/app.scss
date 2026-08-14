@@ -1,28 +1,26 @@
-.app-layout {
-  display: flex;
-  flex-direction: row;
-  height: 100vh;
+.app-shell-container {
   width: 100vw;
+  height: 100vh;
+  background-color: var(--app-bg);
+  overflow: hidden;
+}
+
+.app-shell-drawer {
+  width: 240px;
+  border-right: 1px solid var(--app-outline-variant);
+  background-color: var(--app-surface-container-low);
+  overflow: hidden;
+}
+
+.app-shell-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   overflow: hidden;
   background-color: var(--app-bg);
 }
 
-.app-sidebar-host {
-  height: 100%;
-  display: flex;
-  flex-shrink: 0;
-}
-
-.app-content-column {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  overflow: hidden;
-}
-
-.app-main-content {
+.app-main-viewport {
   flex: 1;
   overflow: hidden;
   position: relative;

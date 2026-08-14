@@ -38,7 +38,7 @@ export class CalendarViewComponent {
   private holidays = inject(SwedishHolidayService);
 
   public readonly WorkEntryStatus = WorkEntryStatus;
-  public readonly weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  public readonly weekdays = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
   public calendarCells = computed<CalendarDayCell[]>(() => {
     const y = this.state.currentYear();
@@ -159,9 +159,26 @@ export class CalendarViewComponent {
     return cells;
   });
 
+  public formatAccessibleCellName(cell: CalendarDayCell): string {
+    const d = new Date(`${cell.date}T00:00:00`);
+    const dateStr = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    if (cell.holidayName) return `${dateStr}, Holiday ${cell.holidayName}`;
+    if (cell.status === WorkEntryStatus.Worked) return `${dateStr}, Worked ${cell.workedHours.toFixed(1)} hours`;
+    if (cell.status === WorkEntryStatus.Off) return `${dateStr}, Day off`;
+    if (cell.isScheduledWorkday) return `${dateStr}, unlogged`;
+    return `${dateStr}, rest day`;
+  }
+
   public onCellClick(cell: CalendarDayCell): void {
     if (cell.isCurrentMonth) {
       this.state.openEditor(cell.date);
+    }
+  }
+
+  public onCellKeyDown(event: KeyboardEvent, cell: CalendarDayCell): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.onCellClick(cell);
     }
   }
 

@@ -42,13 +42,13 @@ let dbService = null;
 function createWindow() {
     dbService = new database_service_1.DatabaseService();
     mainWindow = new electron_1.BrowserWindow({
-        width: 1280,
+        width: 1366,
         height: 850,
         minWidth: 960,
         minHeight: 640,
         frame: false,
         titleBarStyle: 'hidden',
-        backgroundColor: '#1C1B1F',
+        backgroundColor: '#131314',
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             nodeIntegration: false,
@@ -68,16 +68,21 @@ function createWindow() {
 }
 // Register IPC handlers
 function registerIpcHandlers() {
-    electron_1.ipcMain.handle('db:get-settings', async () => dbService?.getSettings());
-    electron_1.ipcMain.handle('db:save-settings', async (_, settings) => dbService?.saveSettings(settings));
-    electron_1.ipcMain.handle('db:get-entries', async (_, year, month) => dbService?.getWorkEntries(year, month));
-    electron_1.ipcMain.handle('db:save-entry', async (_, entry) => dbService?.saveWorkEntry(entry));
-    electron_1.ipcMain.handle('db:delete-entry', async (_, date) => dbService?.deleteWorkEntry(date));
-    electron_1.ipcMain.handle('db:get-month', async (_, year, month) => dbService?.getMonthRecord(year, month));
-    electron_1.ipcMain.handle('db:save-month', async (_, record) => dbService?.saveMonthRecord(record));
-    electron_1.ipcMain.handle('db:get-projects', async () => dbService?.getProjects());
-    electron_1.ipcMain.handle('db:save-project', async (_, project) => dbService?.saveProject(project));
-    electron_1.ipcMain.handle('db:delete-project', async (_, id) => dbService?.deleteProject(id));
+    electron_1.ipcMain.handle('db:get-workspaces', async () => dbService?.getWorkspaces());
+    electron_1.ipcMain.handle('db:save-workspace', async (_, ws) => dbService?.saveWorkspace(ws));
+    electron_1.ipcMain.handle('db:delete-workspace', async (_, id) => dbService?.deleteWorkspace(id));
+    electron_1.ipcMain.handle('db:get-preferences', async () => dbService?.getAppPreferences());
+    electron_1.ipcMain.handle('db:save-preferences', async (_, prefs) => dbService?.saveAppPreferences(prefs));
+    electron_1.ipcMain.handle('db:get-settings', async (_, wsId) => dbService?.getSettings(wsId));
+    electron_1.ipcMain.handle('db:save-settings', async (_, settings, wsId) => dbService?.saveSettings(wsId, settings));
+    electron_1.ipcMain.handle('db:get-entries', async (_, year, month, wsId) => dbService?.getWorkEntries(wsId, year, month));
+    electron_1.ipcMain.handle('db:save-entry', async (_, entry, wsId) => dbService?.saveWorkEntry(wsId, entry));
+    electron_1.ipcMain.handle('db:delete-entry', async (_, date, wsId) => dbService?.deleteWorkEntry(wsId, date));
+    electron_1.ipcMain.handle('db:get-month', async (_, year, month, defaultOpening, wsId) => dbService?.getMonthRecord(wsId, year, month, defaultOpening));
+    electron_1.ipcMain.handle('db:save-month', async (_, record, wsId) => dbService?.saveMonthRecord(wsId, record));
+    electron_1.ipcMain.handle('db:get-projects', async (_, wsId) => dbService?.getProjects(wsId));
+    electron_1.ipcMain.handle('db:save-project', async (_, project, wsId) => dbService?.saveProject(wsId, project));
+    electron_1.ipcMain.handle('db:delete-project', async (_, id, wsId) => dbService?.deleteProject(wsId, id));
     electron_1.ipcMain.handle('db:backup', async (_, folder) => dbService?.createBackup(folder));
     electron_1.ipcMain.handle('db:restore', async (_, filePath) => dbService?.restoreBackup(filePath));
     electron_1.ipcMain.handle('export:excel', async (_, request, outputPath) => {

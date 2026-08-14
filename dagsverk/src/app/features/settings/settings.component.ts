@@ -15,6 +15,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { AppStateService } from '../../core/app-state.service';
 import { TaxCalculatorService } from '../../core/tax-calculator.service';
 import {
@@ -51,7 +52,8 @@ import {
     MatTooltipModule,
     MatSnackBarModule,
     MatChipsModule,
-    MatDividerModule
+    MatDividerModule,
+    MatExpansionModule
   ],
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss']
@@ -133,6 +135,11 @@ export class SettingsComponent {
     const list = [...(this.model.overtimeCompensation.rateBands || [])];
     list.splice(idx, 1);
     this.model.overtimeCompensation.rateBands = list;
+  }
+
+  public getDayCategoryLabel(cat: OvertimeDayCategory): string {
+    const found = this.dayCategories.find(c => c.value === cat);
+    return found ? found.label : 'All Days';
   }
 
   public get testTaxEstimate() {

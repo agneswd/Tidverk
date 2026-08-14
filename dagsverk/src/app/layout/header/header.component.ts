@@ -1,10 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatBadgeModule } from '@angular/material/badge';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
@@ -21,7 +22,6 @@ import { MonthViewPreference } from '../../core/models';
     MatButtonModule,
     MatIconModule,
     MatButtonToggleModule,
-    MatBadgeModule,
     MatTooltipModule,
     MatMenuModule,
     MatDividerModule
@@ -32,8 +32,10 @@ import { MonthViewPreference } from '../../core/models';
 export class HeaderComponent {
   public state = inject(AppStateService);
   public bridge = inject(ElectronBridgeService);
+  private router = inject(Router);
 
   public readonly MonthViewPreference = MonthViewPreference;
+  public currentRoute = signal<string>('/timesheet');
 
   public monthsList = [
     { num: 1, name: 'January' },
@@ -49,6 +51,15 @@ export class HeaderComponent {
     { num: 11, name: 'November' },
     { num: 12, name: 'December' }
   ];
+
+  public constructor() {
+    this.currentRoute.set(this.router.url);
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: any) => {
+        this.currentRoute.set(event.urlAfterRedirects || event.url);
+      });
+  }
 
   public onSelectMonth(monthNum: number): void {
     this.state.selectMonth(this.state.currentYear(), monthNum);

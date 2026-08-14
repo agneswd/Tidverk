@@ -1,11 +1,12 @@
-.app-top-bar {
+.app-top-toolbar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   height: 64px;
+  min-height: 64px;
   padding: 0 24px;
-  background-color: var(--md-sys-color-surface);
-  border-bottom: 1px solid var(--md-sys-color-divider);
+  background-color: var(--app-surface);
+  border-bottom: 1px solid var(--app-outline-variant);
   user-select: none;
   z-index: 10;
   box-sizing: border-box;
@@ -22,79 +23,66 @@
   }
 }
 
-.top-bar-left {
+.toolbar-left {
   display: flex;
   align-items: center;
   justify-content: flex-start;
+
+  .route-page-title {
+    color: var(--app-on-surface);
+    margin: 0;
+  }
 
   .month-navigator {
     display: flex;
     align-items: center;
     gap: 4px;
 
-    .nav-arrow-btn {
-      width: 32px;
-      height: 32px;
-      padding: 0;
-
-      mat-icon {
-        font-size: 20px;
-        width: 20px;
-        height: 20px;
-        color: var(--md-sys-color-on-surface-variant);
-      }
-    }
-
     .month-selector-btn {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--md-sys-color-on-surface);
-      height: 36px;
+      color: var(--app-on-surface);
+      height: 40px;
       padding: 0 8px 0 12px;
-      border-radius: 8px;
+      border-radius: 20px;
 
       .month-label {
         display: inline-block;
-        min-width: 120px;
+        min-width: 130px;
         text-align: left;
       }
 
       .dropdown-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        color: var(--app-on-surface-variant);
         margin-left: 2px;
-        color: var(--md-sys-color-on-surface-variant);
       }
     }
 
     .today-btn {
-      height: 32px;
-      font-size: 12px;
-      font-weight: 500;
-      border-radius: 8px;
-      padding: 0 12px;
+      height: 40px;
+      border-radius: 20px;
+      padding: 0 16px;
       margin-left: 6px;
-      border-color: var(--md-sys-color-outline-variant);
+      border-color: var(--app-outline-variant);
+      color: var(--app-on-surface);
     }
   }
 }
 
-.top-bar-center {
+.toolbar-center {
   display: flex;
   justify-content: center;
   align-items: center;
 
   .m3-view-toggle {
-    border-radius: 8px;
-    height: 36px;
-    border: 1px solid var(--md-sys-color-outline-variant);
+    height: 40px;
+    border-radius: 20px;
+    border: 1px solid var(--app-outline-variant);
     overflow: hidden;
 
     mat-button-toggle {
-      padding: 0 14px;
-      font-size: 13px;
-      font-weight: 500;
+      padding: 0 16px;
       border: none;
 
       .toggle-icon {
@@ -106,15 +94,15 @@
       }
 
       &.mat-button-toggle-checked {
-        background-color: var(--md-sys-color-secondary-container);
-        color: var(--md-sys-color-on-secondary-container);
+        background-color: var(--app-secondary-container);
+        color: var(--app-on-secondary-container);
         font-weight: 600;
       }
     }
   }
 }
 
-.top-bar-right {
+.toolbar-right {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -125,39 +113,24 @@
     align-items: center;
 
     .catchup-btn {
-      height: 34px;
-      border-radius: 17px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 0 14px;
-      background-color: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
+      height: 40px;
+      border-radius: 20px;
+      padding: 0 16px;
+      background-color: var(--app-primary-container);
+      color: var(--app-on-primary-container);
       border: none;
 
       mat-icon {
-        font-size: 16px;
-        width: 16px;
-        height: 16px;
-        margin-right: 4px;
-      }
-
-      &:hover {
-        opacity: 0.92;
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        margin-right: 6px;
       }
     }
   }
 
   button[mat-icon-button] {
-    width: 36px;
-    height: 36px;
-    padding: 0;
-
-    mat-icon {
-      font-size: 20px;
-      width: 20px;
-      height: 20px;
-      color: var(--md-sys-color-on-surface-variant);
-    }
+    color: var(--app-on-surface-variant);
   }
 }
 
@@ -167,15 +140,15 @@
   margin-left: 8px;
 
   .win-btn {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border: none;
     background: transparent;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--md-sys-color-on-surface-variant);
+    color: var(--app-on-surface-variant);
     border-radius: 4px;
 
     mat-icon {
@@ -185,12 +158,12 @@
     }
 
     &:hover {
-      background-color: var(--md-sys-color-surface-container-high);
-      color: var(--md-sys-color-on-surface);
+      background-color: var(--app-surface-container-high);
+      color: var(--app-on-surface);
     }
 
     &.win-close:hover {
-      background-color: #d93025;
+      background-color: #BA1A1A;
       color: #ffffff;
     }
   }
@@ -205,7 +178,6 @@
 
     .year-num {
       font-weight: 600;
-      font-size: 14px;
     }
   }
 
@@ -217,13 +189,13 @@
     button {
       font-size: 12px;
       padding: 0 8px;
-      height: 32px;
-      line-height: 32px;
-      border-radius: 6px;
+      height: 36px;
+      line-height: 36px;
+      border-radius: 8px;
 
       &.active-month {
-        background-color: var(--md-sys-color-primary-container);
-        color: var(--md-sys-color-on-primary-container);
+        background-color: var(--app-primary-container);
+        color: var(--app-on-primary-container);
         font-weight: 600;
       }
     }

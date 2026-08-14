@@ -11,6 +11,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { AppStateService } from '../../core/app-state.service';
 import { Project } from '../../core/models';
 
+export interface ColorOption {
+  name: string;
+  hex: string;
+}
+
 @Component({
   selector: 'app-projects',
   standalone: true,
@@ -32,17 +37,17 @@ export class ProjectsComponent {
   public state = inject(AppStateService);
 
   public newProjectName = signal<string>('');
-  public newProjectColor = signal<string>('#006494');
+  public newProjectColor = signal<string>('#0B57D0');
 
-  public availableColors = [
-    '#006494', // Azure
-    '#00838f', // Teal
-    '#2e7d32', // Green
-    '#ed6c02', // Orange
-    '#c2185b', // Pink
-    '#7b1fa2', // Purple
-    '#5c6bc0', // Indigo
-    '#455a64'  // Blue Grey
+  public availableColors: ColorOption[] = [
+    { name: 'Blue', hex: '#0B57D0' },
+    { name: 'Teal', hex: '#00838F' },
+    { name: 'Green', hex: '#2E7D32' },
+    { name: 'Orange', hex: '#ED6C02' },
+    { name: 'Pink', hex: '#C2185B' },
+    { name: 'Purple', hex: '#7B1FA2' },
+    { name: 'Indigo', hex: '#5C6BC0' },
+    { name: 'Slate', hex: '#455A64' }
   ];
 
   public async onAddProject(): Promise<void> {
@@ -50,6 +55,7 @@ export class ProjectsComponent {
     if (!name) return;
 
     const newProj: Project = {
+      workspaceId: this.state.activeWorkspaceId(),
       id: `proj-${Date.now()}`,
       name,
       color: this.newProjectColor(),
@@ -75,6 +81,9 @@ export class ProjectsComponent {
 
   public async onDelete(project: Project): Promise<void> {
     if (project.isDefault) return;
+    if (typeof confirm !== 'undefined' && !confirm(`Are you sure you want to delete project "${project.name}"?`)) {
+      return;
+    }
     await this.state.deleteProject(project.id);
   }
 }

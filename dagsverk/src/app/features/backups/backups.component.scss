@@ -1,58 +1,61 @@
-.backups-container {
+.backups-page-container {
   height: 100%;
   padding: 24px 32px;
   overflow-y: auto;
-  max-width: 900px;
+  max-width: 960px;
   margin: 0 auto;
 }
 
-.page-header {
+.page-header-block {
   margin-bottom: 24px;
 
   .page-title {
-    font-size: 22px;
-    font-weight: 600;
-    color: var(--md-sys-color-on-surface);
+    color: var(--app-on-surface);
+    margin: 0 0 4px 0;
   }
 
-  .page-subtitle {
-    font-size: 13px;
-    color: var(--md-sys-color-on-surface-variant);
-    margin-top: 2px;
+  .page-desc {
+    color: var(--app-on-surface-variant);
+    margin: 0;
   }
 }
 
 .cards-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
 }
 
-.m3-info-card,
-.m3-action-card {
-  background-color: var(--md-sys-color-surface);
-  border: 1px solid var(--md-sys-color-divider);
+.m3-outlined-card {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-outline-variant);
   border-radius: 12px;
-  padding: 20px;
-  box-shadow: var(--m3-elevation-1);
+  box-shadow: none !important;
 
-  .card-header {
+  .card-content {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card-header-row {
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 12px;
+    gap: 16px;
 
-    .icon-box {
+    .icon-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--app-secondary-container);
+      color: var(--app-on-secondary-container);
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 8px;
-      background-color: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
+      flex-shrink: 0;
 
-      .card-icon {
+      mat-icon {
         font-size: 22px;
         width: 22px;
         height: 22px;
@@ -60,61 +63,76 @@
     }
 
     .title-group {
+      display: flex;
+      flex-direction: column;
+
       h3 {
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--md-sys-color-on-surface);
+        color: var(--app-on-surface);
+        margin: 0 0 2px 0;
       }
 
       p {
-        font-size: 12px;
-        color: var(--md-sys-color-on-surface-variant);
-        margin-top: 1px;
+        color: var(--app-on-surface-variant);
+        margin: 0;
       }
     }
   }
 
-  .card-desc {
-    font-size: 13px;
+  .desc-text {
+    color: var(--app-on-surface-variant);
     line-height: 1.5;
-    color: var(--md-sys-color-on-surface-variant);
   }
-}
 
-.actions-row {
-  display: flex;
-  gap: 12px;
-  margin-top: 16px;
+  .actions-row {
+    display: flex;
+    gap: 16px;
 
-  .backup-btn,
-  .restore-btn {
-    height: 38px;
+    .action-btn {
+      height: 40px;
+      border-radius: 20px;
+      padding: 0 20px;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        margin-right: 6px;
+      }
+    }
+  }
+
+  .backup-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
     border-radius: 8px;
-    font-weight: 600;
-    padding: 0 16px;
-  }
-}
+    background-color: var(--app-success-container);
+    color: var(--app-on-success-container);
 
-.backup-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 500;
+    .banner-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      color: var(--app-success);
+    }
 
-  mat-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-  }
+    .banner-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
 
-  .banner-text {
-    font-family: monospace;
-    word-break: break-all;
+      .banner-label {
+        font-weight: 700;
+        letter-spacing: 0.5px;
+      }
+
+      .selectable-path {
+        user-select: text;
+        font-size: 12px;
+        word-break: break-all;
+      }
+    }
   }
 }

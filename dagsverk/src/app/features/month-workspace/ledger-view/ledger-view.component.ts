@@ -136,8 +136,20 @@ export class LedgerViewComponent {
     return String(day).padStart(2, '0');
   }
 
+  public formatAccessibleDate(row: LedgerRow): string {
+    const d = new Date(`${row.date}T00:00:00`);
+    return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  }
+
   public onRowClick(row: LedgerRow): void {
     this.state.openEditor(row.date);
+  }
+
+  public onRowKeyDown(event: KeyboardEvent, row: LedgerRow): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.state.openEditor(row.date);
+    }
   }
 
   public getProjectColor(name: string | null): string {

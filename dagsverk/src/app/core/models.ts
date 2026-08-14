@@ -81,7 +81,26 @@ export enum TaxMode {
 
 export type TaxUnavailableReason = 'None' | 'ManualDeductionNotConfigured' | 'TaxYearNotBundled';
 
+export interface Workspace {
+  id: string;
+  name: string;
+  color: string;
+  employerName?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AppPreferences {
+  id?: number;
+  activeWorkspaceId: string;
+  themePreference: ThemePreference;
+  languagePreference: LanguagePreference;
+  interfaceScalePercent: number;
+  monthViewPreference: MonthViewPreference;
+}
+
 export interface WorkEntry {
+  workspaceId?: string;
   date: string; // YYYY-MM-DD
   status: WorkEntryStatus;
   startTime: string | null; // HH:mm
@@ -136,6 +155,7 @@ export interface OvertimeCompensationSettings {
 
 export interface AppSettings {
   id?: number;
+  workspaceId?: string;
   employeeName: string;
   employerName: string;
   defaultProject: string;
@@ -156,6 +176,7 @@ export interface AppSettings {
 }
 
 export interface MonthRecord {
+  workspaceId?: string;
   year: number;
   month: number; // 1-12
   openingBalanceMinutes: number;
@@ -164,6 +185,7 @@ export interface MonthRecord {
 }
 
 export interface Project {
+  workspaceId?: string;
   id: string;
   name: string;
   color?: string;
@@ -226,14 +248,32 @@ export interface ReportExportRequest {
   dailyOvertimeThresholdHours: number;
 }
 
+export const DEFAULT_WORKSPACE: Workspace = {
+  id: 'ws-default',
+  name: 'Main Workspace',
+  color: '#0B57D0',
+  employerName: 'Acme AB',
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString()
+};
+
+export const DEFAULT_PREFERENCES: AppPreferences = {
+  activeWorkspaceId: 'ws-default',
+  themePreference: ThemePreference.System,
+  languagePreference: LanguagePreference.System,
+  interfaceScalePercent: 100,
+  monthViewPreference: MonthViewPreference.Ledger
+};
+
 export const DEFAULT_SETTINGS: AppSettings = {
-  employeeName: '',
-  employerName: '',
+  workspaceId: 'ws-default',
+  employeeName: 'Agnes Larsson',
+  employerName: 'Acme AB',
   defaultProject: 'General',
   salary: {
     type: SalaryType.Hourly,
-    hourlyRate: 0,
-    monthlySalary: 0,
+    hourlyRate: 250,
+    monthlySalary: 40000,
     employmentPercent: 100
   },
   expectedHours: {
@@ -245,7 +285,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   defaultEndTime: '16:30',
   defaultLunchMinutes: 30,
   taxSettings: {
-    mode: TaxMode.Disabled,
+    mode: TaxMode.PrimaryIncomeTaxTable,
     taxYear: 2026,
     tableNumber: 30,
     column: 1,

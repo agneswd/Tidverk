@@ -1,12 +1,14 @@
-<div class="app-layout">
-  <!-- Full-Height Navigation Drawer -->
-  <app-sidebar class="app-sidebar-host"></app-sidebar>
+<mat-sidenav-container class="app-shell-container" [hasBackdrop]="false">
+  <!-- Full-Height Navigation Drawer (240px) -->
+  <mat-sidenav mode="side" opened="true" class="app-shell-drawer">
+    <app-sidebar></app-sidebar>
+  </mat-sidenav>
 
-  <!-- Right Content Column with Header & Main Content -->
-  <div class="app-content-column">
+  <!-- Shell Main Content Column (Toolbar + Route View) -->
+  <mat-sidenav-content class="app-shell-content">
     <app-header></app-header>
-    <main class="app-main-content">
+    <main class="app-main-viewport">
       <router-outlet></router-outlet>
     </main>
-  </div>
-</div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

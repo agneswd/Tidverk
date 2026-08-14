@@ -1,7 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import {
+  AppPreferences,
   AppSettings,
+  DEFAULT_PREFERENCES,
   DEFAULT_SETTINGS,
+  DEFAULT_WORKSPACE,
   MonthlySummary,
   MonthRecord,
   MonthViewPreference,
@@ -10,12 +13,13 @@ import {
   TaxEstimate,
   ThemePreference,
   WorkEntry,
-  WorkEntryStatus
+  WorkEntryStatus,
+  Workspace
 } from './models';
 import { ElectronBridgeService } from './electron-bridge.service';
 import { SwedishHolidayService } from './swedish-holiday.service';
 import { TaxCalculatorService } from './tax-calculator.service';
-import { MonthlyCalculations, TimeInput } from './monthly-calculations';
+import { MonthlyCalculations } from './monthly-calculations';
 
 @Injectable({
   providedIn: 'root'
@@ -25,12 +29,18 @@ export class AppStateService {
   private holidays = inject(SwedishHolidayService);
   private taxCalculator = inject(TaxCalculatorService);
 
-  // State Signals
+  // Global Multi-Tenancy & Preferences Signals
+  public workspaces = signal<Workspace[]>([DEFAULT_WORKSPACE]);
+  public activeWorkspaceId = signal<string>('ws-default');
+  public preferences = signal<AppPreferences>(DEFAULT_PREFERENCES);
+
+  // Scoped State Signals
   public settings = signal<AppSettings>(DEFAULT_SETTINGS);
   public projects = signal<Project[]>([]);
   public currentYear = signal<number>(new Date().getFullYear());
   public currentMonth = signal<number>(new Date().getMonth() + 1); // 1-12
   public monthRecord = signal<MonthRecord>({
+    workspaceId: 'ws-default',
     year: new Date().getFullYear(),
     month: new Date().getMonth() + 1,
     openingBalanceMinutes: 0,
@@ -42,10 +52,15 @@ export class AppStateService {
   public isEditorOpen = signal<boolean>(false);
   public activeView = signal<MonthViewPreference>(MonthViewPreference.Ledger);
   public isDarkTheme = signal<boolean>(false);
-  public isMaximized = signal<boolean>(false);
   public isInitialized = signal<boolean>(false);
 
   // Computed Signals
+  public activeWorkspace = computed<Workspace>(() => {
+    const list = this.workspaces();
+    const active = list.find(w => w.id === this.activeWorkspaceId());
+    return active || list[0] || DEFAULT_WORKSPACE;
+  });
+
   public todayString = computed<string>(() => {
     const d = new Date();
     const y = d.getFullYear();
@@ -56,7 +71,7 @@ export class AppStateService {
 
   public formattedMonthTitle = computed<string>(() => {
     const d = new Date(Date.UTC(this.currentYear(), this.currentMonth() - 1, 1));
-    const lang = this.settings().languagePreference === 2 ? 'sv-SE' : 'en-US';
+    const lang = this.preferences().languagePreference === 2 ? 'sv-SE' : 'en-US';
     return d.toLocaleDateString(lang, { month: 'long', year: 'numeric' });
   });
 
@@ -67,6 +82,7 @@ export class AppStateService {
     if (found) return found;
 
     return {
+      workspaceId: this.activeWorkspaceId(),
       date,
       status: WorkEntryStatus.Incomplete,
       startTime: this.settings().defaultStartTime || '08:00',
@@ -105,39 +121,67 @@ export class AppStateService {
 
   public async init(): Promise<void> {
     try {
-      const s = await this.bridge.getSettings();
-      this.settings.set(s);
-      this.activeView.set(s.monthViewPreference ?? MonthViewPreference.Ledger);
+      // 1. Load workspaces and global preferences
+      const [wsList, prefs] = await Promise.all([
+        this.bridge.getWorkspaces(),
+        this.bridge.getAppPreferences()
+      ]);
 
-      // Set initial theme
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const isDark = s.themePreference === ThemePreference.Dark || (s.themePreference === ThemePreference.System && prefersDark);
+      this.workspaces.set(wsList);
+      this.preferences.set(prefs);
+      const activeWsId = prefs.activeWorkspaceId || wsList[0]?.id || 'ws-default';
+      this.activeWorkspaceId.set(activeWsId);
+      this.activeView.set(prefs.monthViewPreference ?? MonthViewPreference.Ledger);
+
+      // Set initial theme from global preferences
+      const prefersDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = prefs.themePreference === ThemePreference.Dark || (prefs.themePreference === ThemePreference.System && prefersDark);
       this.setTheme(isDark);
 
-      // Load projects
-      const projs = await this.bridge.getProjects();
-      this.projects.set(projs);
-
-      // Load tax table
-      const taxYear = s.taxSettings?.taxYear || 2026;
-      await this.taxCalculator.loadTaxYear(taxYear);
-
-      // Load current month
-      await this.loadCurrentMonth();
+      // 2. Load workspace-scoped data
+      await this.loadWorkspaceData(activeWsId);
       this.isInitialized.set(true);
     } catch (err) {
       console.error('Failed to initialize AppState:', err);
     }
   }
 
+  public async switchWorkspace(workspaceId: string): Promise<void> {
+    if (this.activeWorkspaceId() === workspaceId) return;
+    this.activeWorkspaceId.set(workspaceId);
+
+    const updatedPrefs: AppPreferences = {
+      ...this.preferences(),
+      activeWorkspaceId: workspaceId
+    };
+    this.preferences.set(updatedPrefs);
+    await this.bridge.saveAppPreferences(updatedPrefs);
+
+    await this.loadWorkspaceData(workspaceId);
+  }
+
+  private async loadWorkspaceData(workspaceId: string): Promise<void> {
+    const s = await this.bridge.getSettings(workspaceId);
+    this.settings.set(s);
+
+    const projs = await this.bridge.getProjects(workspaceId);
+    this.projects.set(projs);
+
+    const taxYear = s.taxSettings?.taxYear || 2026;
+    await this.taxCalculator.loadTaxYear(taxYear);
+
+    await this.loadCurrentMonth();
+  }
+
   public async loadCurrentMonth(): Promise<void> {
+    const wsId = this.activeWorkspaceId();
     const y = this.currentYear();
     const m = this.currentMonth();
     const defaultOpening = this.settings().openingBalanceMinutes || 0;
 
     const [monthRec, monthEntries] = await Promise.all([
-      this.bridge.getMonthRecord(y, m, defaultOpening),
-      this.bridge.getWorkEntries(y, m)
+      this.bridge.getMonthRecord(y, m, defaultOpening, wsId),
+      this.bridge.getWorkEntries(y, m, wsId)
     ]);
 
     this.monthRecord.set(monthRec);
@@ -188,27 +232,34 @@ export class AppStateService {
   }
 
   public async saveEntry(entry: WorkEntry): Promise<void> {
-    await this.bridge.saveWorkEntry(entry);
+    const wsId = this.activeWorkspaceId();
+    const scopedEntry = { ...entry, workspaceId: wsId };
+    await this.bridge.saveWorkEntry(scopedEntry, wsId);
     const updated = this.entries().filter(e => e.date !== entry.date);
-    updated.push(entry);
+    updated.push(scopedEntry);
     this.entries.set([...updated]);
   }
 
   public async deleteEntry(dateStr: string): Promise<void> {
-    await this.bridge.deleteWorkEntry(dateStr);
+    const wsId = this.activeWorkspaceId();
+    await this.bridge.deleteWorkEntry(dateStr, wsId);
     const updated = this.entries().filter(e => e.date !== dateStr);
     this.entries.set([...updated]);
     this.closeEditor();
   }
 
   public async saveMonthRecord(record: MonthRecord): Promise<void> {
-    this.monthRecord.set(record);
-    await this.bridge.saveMonthRecord(record);
+    const wsId = this.activeWorkspaceId();
+    const scopedRec = { ...record, workspaceId: wsId };
+    this.monthRecord.set(scopedRec);
+    await this.bridge.saveMonthRecord(scopedRec, wsId);
   }
 
   public async updateSettings(settings: AppSettings): Promise<void> {
-    this.settings.set(settings);
-    await this.bridge.saveSettings(settings);
+    const wsId = this.activeWorkspaceId();
+    const scopedSettings = { ...settings, workspaceId: wsId };
+    this.settings.set(scopedSettings);
+    await this.bridge.saveSettings(scopedSettings, wsId);
 
     if (settings.taxSettings?.taxYear) {
       await this.taxCalculator.loadTaxYear(settings.taxSettings.taxYear);
@@ -216,46 +267,73 @@ export class AppStateService {
   }
 
   public async saveProject(project: Project): Promise<void> {
-    await this.bridge.saveProject(project);
+    const wsId = this.activeWorkspaceId();
+    const scopedProj = { ...project, workspaceId: wsId };
+    await this.bridge.saveProject(scopedProj, wsId);
     const list = this.projects().filter(p => p.id !== project.id);
-    list.push(project);
+    list.push(scopedProj);
     this.projects.set([...list]);
   }
 
   public async deleteProject(id: string): Promise<void> {
-    await this.bridge.deleteProject(id);
+    const wsId = this.activeWorkspaceId();
+    await this.bridge.deleteProject(id, wsId);
     const list = this.projects().filter(p => p.id !== id);
     this.projects.set([...list]);
   }
 
+  public async saveWorkspace(ws: Workspace): Promise<void> {
+    await this.bridge.saveWorkspace(ws);
+    const list = this.workspaces().filter(item => item.id !== ws.id);
+    list.push(ws);
+    this.workspaces.set([...list]);
+  }
+
+  public async deleteWorkspace(id: string): Promise<void> {
+    if (this.workspaces().length <= 1) {
+      throw new Error('Cannot delete the only remaining workspace');
+    }
+    await this.bridge.deleteWorkspace(id);
+    const list = this.workspaces().filter(item => item.id !== id);
+    this.workspaces.set([...list]);
+
+    if (this.activeWorkspaceId() === id) {
+      await this.switchWorkspace(list[0].id);
+    }
+  }
+
   public setTheme(dark: boolean): void {
     this.isDarkTheme.set(dark);
-    if (dark) {
-      document.documentElement.classList.add('dark-theme');
-      document.body.classList.add('dark-theme');
-    } else {
-      document.documentElement.classList.remove('dark-theme');
-      document.body.classList.remove('dark-theme');
+    if (typeof document !== 'undefined') {
+      if (dark) {
+        document.documentElement.classList.add('dark-theme');
+        document.body.classList.add('dark-theme');
+      } else {
+        document.documentElement.classList.remove('dark-theme');
+        document.body.classList.remove('dark-theme');
+      }
     }
   }
 
   public toggleTheme(): void {
     const next = !this.isDarkTheme();
     this.setTheme(next);
-    const updated = {
-      ...this.settings(),
+    const updated: AppPreferences = {
+      ...this.preferences(),
       themePreference: next ? ThemePreference.Dark : ThemePreference.Light
     };
-    this.updateSettings(updated);
+    this.preferences.set(updated);
+    this.bridge.saveAppPreferences(updated);
   }
 
   public setView(view: MonthViewPreference): void {
     this.activeView.set(view);
-    const updated = {
-      ...this.settings(),
+    const updated: AppPreferences = {
+      ...this.preferences(),
       monthViewPreference: view
     };
-    this.updateSettings(updated);
+    this.preferences.set(updated);
+    this.bridge.saveAppPreferences(updated);
   }
 
   public async quickCatchUp(): Promise<void> {
@@ -269,6 +347,7 @@ export class AppStateService {
 
     for (const date of missing) {
       const entry: WorkEntry = {
+        workspaceId: this.activeWorkspaceId(),
         date,
         status: WorkEntryStatus.Worked,
         startTime: defaultStart,

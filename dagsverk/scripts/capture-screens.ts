@@ -21,7 +21,7 @@ async function capture() {
   await page.goto('http://localhost:4200', { waitUntil: 'networkidle0' });
   await new Promise(r => setTimeout(r, 800));
 
-  // Light theme
+  // Ensure Light theme
   await page.evaluate(() => {
     document.body.classList.remove('dark-theme');
     document.documentElement.classList.remove('dark-theme');
@@ -33,28 +33,18 @@ async function capture() {
   console.log('✔ Captured 01_ledger_light.png');
 
   // 2. Open Day Editor (Light)
-  const firstRow = await page.$('.table-row');
-  if (firstRow) {
-    await firstRow.click();
+  const editBtn = await page.$('.row-edit-btn');
+  if (editBtn) {
+    await editBtn.click();
     await new Promise(r => setTimeout(r, 500));
     await page.screenshot({ path: path.join(screenshotDir, '02_day_editor_light.png') });
     console.log('✔ Captured 02_day_editor_light.png');
-  }
 
-  // Click Worked toggle in Day Editor
-  const workedToggle = await page.$('.status-toggle-group mat-button-toggle:nth-child(1) button');
-  if (workedToggle) {
-    await workedToggle.click();
-    await new Promise(r => setTimeout(r, 400));
-    await page.screenshot({ path: path.join(screenshotDir, '02b_day_editor_worked_light.png') });
-    console.log('✔ Captured 02b_day_editor_worked_light.png');
-  }
-
-  // Close editor
-  const closeBtn = await page.$('.close-btn');
-  if (closeBtn) {
-    await closeBtn.click();
-    await new Promise(r => setTimeout(r, 300));
+    const closeBtn = await page.$('.close-btn');
+    if (closeBtn) {
+      await closeBtn.click();
+      await new Promise(r => setTimeout(r, 300));
+    }
   }
 
   // 3. Calendar View (Light)
@@ -73,37 +63,47 @@ async function capture() {
     await new Promise(r => setTimeout(r, 400));
   }
 
-  // 4. Projects Page (Light)
+  // 4. Workspaces Page (Light)
+  await page.goto('http://localhost:4200/workspaces', { waitUntil: 'networkidle0' });
+  await page.evaluate(() => {
+    document.body.classList.remove('dark-theme');
+    document.documentElement.classList.remove('dark-theme');
+  });
+  await new Promise(r => setTimeout(r, 400));
+  await page.screenshot({ path: path.join(screenshotDir, '04_workspaces_light.png') });
+  console.log('✔ Captured 04_workspaces_light.png');
+
+  // 5. Projects Page (Light)
   await page.goto('http://localhost:4200/projects', { waitUntil: 'networkidle0' });
   await page.evaluate(() => {
     document.body.classList.remove('dark-theme');
     document.documentElement.classList.remove('dark-theme');
   });
   await new Promise(r => setTimeout(r, 400));
-  await page.screenshot({ path: path.join(screenshotDir, '04_projects_light.png') });
-  console.log('✔ Captured 04_projects_light.png');
+  await page.screenshot({ path: path.join(screenshotDir, '05_projects_light.png') });
+  console.log('✔ Captured 05_projects_light.png');
 
-  // 5. Settings Page (Light)
+  // 6. Settings Page (Light)
   await page.goto('http://localhost:4200/settings', { waitUntil: 'networkidle0' });
   await page.evaluate(() => {
     document.body.classList.remove('dark-theme');
     document.documentElement.classList.remove('dark-theme');
   });
   await new Promise(r => setTimeout(r, 400));
-  await page.screenshot({ path: path.join(screenshotDir, '05_settings_light.png') });
-  console.log('✔ Captured 05_settings_light.png');
+  await page.screenshot({ path: path.join(screenshotDir, '06_settings_light.png') });
+  console.log('✔ Captured 06_settings_light.png');
 
-  // 6. Backups Page (Light)
+  // 7. Backups Page (Light)
   await page.goto('http://localhost:4200/backups', { waitUntil: 'networkidle0' });
   await page.evaluate(() => {
     document.body.classList.remove('dark-theme');
     document.documentElement.classList.remove('dark-theme');
   });
   await new Promise(r => setTimeout(r, 400));
-  await page.screenshot({ path: path.join(screenshotDir, '08_backups_light.png') });
-  console.log('✔ Captured 08_backups_light.png');
+  await page.screenshot({ path: path.join(screenshotDir, '07_backups_light.png') });
+  console.log('✔ Captured 07_backups_light.png');
 
-  // 7. Populated Timesheet (Light)
+  // 8. Populated Timesheet (Light)
   await page.goto('http://localhost:4200/timesheet', { waitUntil: 'networkidle0' });
   await page.evaluate(() => {
     document.body.classList.remove('dark-theme');
@@ -114,26 +114,46 @@ async function capture() {
     await catchupBtn.click();
     await new Promise(r => setTimeout(r, 800));
   }
-  await page.screenshot({ path: path.join(screenshotDir, '10_populated_ledger_light.png') });
-  console.log('✔ Captured 10_populated_ledger_light.png');
+  await page.screenshot({ path: path.join(screenshotDir, '08_populated_ledger_light.png') });
+  console.log('✔ Captured 08_populated_ledger_light.png');
 
-  // 8. Populated Timesheet (Dark)
+  // 9. Populated Timesheet (Dark)
   await page.evaluate(() => {
     document.body.classList.add('dark-theme');
     document.documentElement.classList.add('dark-theme');
   });
   await new Promise(r => setTimeout(r, 400));
-  await page.screenshot({ path: path.join(screenshotDir, '12_populated_ledger_dark.png') });
-  console.log('✔ Captured 12_populated_ledger_dark.png');
+  await page.screenshot({ path: path.join(screenshotDir, '09_populated_ledger_dark.png') });
+  console.log('✔ Captured 09_populated_ledger_dark.png');
 
-  // 9. Populated Calendar (Dark)
+  // 10. Populated Calendar (Dark)
   const calToggleDark = await page.$('.m3-view-toggle mat-button-toggle:nth-child(2) button');
   if (calToggleDark) {
     await calToggleDark.click();
     await new Promise(r => setTimeout(r, 400));
-    await page.screenshot({ path: path.join(screenshotDir, '13_populated_calendar_dark.png') });
-    console.log('✔ Captured 13_populated_calendar_dark.png');
+    await page.screenshot({ path: path.join(screenshotDir, '10_populated_calendar_dark.png') });
+    console.log('✔ Captured 10_populated_calendar_dark.png');
   }
+
+  // 11. Workspaces (Dark)
+  await page.goto('http://localhost:4200/workspaces', { waitUntil: 'networkidle0' });
+  await page.evaluate(() => {
+    document.body.classList.add('dark-theme');
+    document.documentElement.classList.add('dark-theme');
+  });
+  await new Promise(r => setTimeout(r, 400));
+  await page.screenshot({ path: path.join(screenshotDir, '11_workspaces_dark.png') });
+  console.log('✔ Captured 11_workspaces_dark.png');
+
+  // 12. Settings (Dark)
+  await page.goto('http://localhost:4200/settings', { waitUntil: 'networkidle0' });
+  await page.evaluate(() => {
+    document.body.classList.add('dark-theme');
+    document.documentElement.classList.add('dark-theme');
+  });
+  await new Promise(r => setTimeout(r, 400));
+  await page.screenshot({ path: path.join(screenshotDir, '12_settings_dark.png') });
+  console.log('✔ Captured 12_settings_dark.png');
 
   await browser.close();
   console.log('--- Visual capture complete ---');

@@ -1,56 +1,72 @@
-<div class="backups-container">
-  <div class="page-header">
-    <h2 class="page-title">Database & Backups</h2>
-    <p class="page-subtitle">Manage your local SQLite storage, export snapshots, and restore backups</p>
+<div class="backups-page-container">
+  <div class="page-header-block">
+    <h1 class="page-title headline-small">Database & Backups</h1>
+    <p class="page-desc body-medium">Manage your local SQLite storage, export snapshots, and restore backups</p>
   </div>
 
   <div class="cards-stack">
-    <!-- Privacy Card -->
-    <div class="m3-info-card">
-      <div class="card-header">
-        <div class="icon-box">
-          <mat-icon class="card-icon">shield</mat-icon>
+    <!-- Privacy & Storage Info Card -->
+    <mat-card appearance="outlined" class="m3-outlined-card">
+      <mat-card-content class="card-content">
+        <div class="card-header-row">
+          <div class="icon-avatar">
+            <mat-icon>shield</mat-icon>
+          </div>
+          <div class="title-group">
+            <h3 class="title-medium">100% Local-First Offline Storage</h3>
+            <p class="body-small">Your time entries, rates, and projects are stored exclusively on your local machine.</p>
+          </div>
         </div>
-        <div class="title-group">
-          <h3>100% Local-First Storage</h3>
-          <p>Your time entries, rates, and projects are stored exclusively on your local machine.</p>
-        </div>
-      </div>
-      <p class="card-desc">
-        Dagsverk operates entirely offline with no cloud accounts, tracking, or telemetry. All records are saved in your local SQLite database file, fully compatible with Tidverk.
-      </p>
-    </div>
+        <p class="body-medium desc-text">
+          Dagsverk operates entirely offline with zero cloud accounts, tracking, or telemetry. All records are stored in your local SQLite database file, fully compatible with the desktop ecosystem.
+        </p>
+      </mat-card-content>
+    </mat-card>
 
     <!-- Backup & Restore Actions Card -->
-    <div class="m3-action-card">
-      <div class="card-header">
-        <div class="icon-box">
-          <mat-icon class="card-icon">backup</mat-icon>
+    <mat-card appearance="outlined" class="m3-outlined-card">
+      <mat-card-content class="card-content">
+        <div class="card-header-row">
+          <div class="icon-avatar">
+            <mat-icon>backup</mat-icon>
+          </div>
+          <div class="title-group">
+            <h3 class="title-medium">Database Snapshots & Restore</h3>
+            <p class="body-small">Create instant portable backup snapshots or restore from an existing database archive.</p>
+          </div>
         </div>
-        <div class="title-group">
-          <h3>Database Backup & Snapshots</h3>
-          <p>Create an instant snapshot or restore from a previous backup file.</p>
+
+        <div class="actions-row">
+          <button
+            mat-flat-button
+            color="primary"
+            class="action-btn label-large"
+            (click)="onCreateBackup()"
+          >
+            <mat-icon>save</mat-icon>
+            <span>Create Instant Backup</span>
+          </button>
+
+          <button
+            mat-stroked-button
+            class="action-btn restore-btn label-large"
+            (click)="onRestoreBackup()"
+          >
+            <mat-icon>settings_backup_restore</mat-icon>
+            <span>Restore from Backup</span>
+          </button>
         </div>
-      </div>
 
-      <div class="actions-row">
-        <button mat-flat-button color="primary" class="backup-btn" (click)="onCreateBackup()">
-          <mat-icon>save</mat-icon>
-          <span>Create Instant Backup</span>
-        </button>
-
-        <button mat-stroked-button class="restore-btn" (click)="onRestoreBackup()">
-          <mat-icon>settings_backup_restore</mat-icon>
-          <span>Restore from Backup</span>
-        </button>
-      </div>
-
-      @if (lastBackupPath()) {
-        <div class="backup-banner">
-          <mat-icon>check_circle</mat-icon>
-          <span class="banner-text">Latest backup saved: {{ lastBackupPath() }}</span>
-        </div>
-      }
-    </div>
+        @if (lastBackupPath()) {
+          <div class="backup-banner">
+            <mat-icon class="banner-icon">check_circle</mat-icon>
+            <div class="banner-text">
+              <span class="banner-label label-small">LATEST BACKUP CREATED:</span>
+              <span class="banner-path selectable-path numeric">{{ lastBackupPath() }}</span>
+            </div>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
   </div>
 </div>

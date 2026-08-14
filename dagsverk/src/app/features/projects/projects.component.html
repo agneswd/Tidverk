@@ -1,37 +1,44 @@
 <div class="projects-page-container">
-  <div class="page-header">
-    <h2 class="page-title">Projects</h2>
-    <p class="page-subtitle">Organize your time entries by client or workstream</p>
+  <div class="page-header-block">
+    <h1 class="page-title headline-small">Projects</h1>
+    <p class="page-desc body-medium">Organize your time entries by client or workstream</p>
   </div>
 
-  <div class="projects-grid">
-    <!-- Add Project Form Card -->
-    <div class="add-project-card">
-      <h3 class="card-heading">Add New Project</h3>
+  <div class="projects-layout-grid">
+    <!-- LEFT: Add Project Form (320px) -->
+    <mat-card appearance="outlined" class="m3-outlined-card form-card">
+      <mat-card-content class="card-content">
+        <h3 class="card-title title-medium">Add New Project</h3>
 
-      <div class="form-fields">
-        <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
           <mat-label>Project Name</mat-label>
           <input
             matInput
-            [value]="newProjectName()"
-            (input)="newProjectName.set($any($event.target).value)"
+            [ngModel]="newProjectName()"
+            (ngModelChange)="newProjectName.set($event)"
             placeholder="e.g. Client Alpha"
-          />
+            (keydown.enter)="onAddProject()"
+          >
         </mat-form-field>
 
-        <div class="color-picker-group">
-          <span class="picker-label">Color Tag</span>
-          <div class="swatches-row">
-            @for (c of availableColors; track c) {
+        <div class="color-picker-section">
+          <label class="color-label label-small">COLOR TAG</label>
+          <div class="color-swatches-grid" role="radiogroup" aria-label="Project color selection">
+            @for (c of availableColors; track c.hex) {
               <button
                 type="button"
-                class="swatch-btn"
-                [style.background-color]="c"
-                [class.selected]="newProjectColor() === c"
-                (click)="newProjectColor.set(c)"
-                aria-label="Color option"
-              ></button>
+                class="color-swatch-btn"
+                [class.selected]="newProjectColor() === c.hex"
+                [style.background-color]="c.hex"
+                (click)="newProjectColor.set(c.hex)"
+                [attr.aria-label]="c.name + ' project color'"
+                [attr.aria-pressed]="newProjectColor() === c.hex"
+                matTooltip="{{ c.name }}"
+              >
+                @if (newProjectColor() === c.hex) {
+                  <mat-icon class="swatch-check-icon">check</mat-icon>
+                }
+              </button>
             }
           </div>
         </div>
@@ -39,56 +46,75 @@
         <button
           mat-flat-button
           color="primary"
-          class="submit-btn"
+          class="add-btn label-large"
           [disabled]="!newProjectName().trim()"
           (click)="onAddProject()"
         >
           <mat-icon>add</mat-icon>
           <span>Add Project</span>
         </button>
-      </div>
-    </div>
+      </mat-card-content>
+    </mat-card>
 
-    <!-- Existing Projects List -->
-    <div class="projects-list-card">
-      <div class="list-header">
-        <h3 class="card-heading">Active Projects ({{ state.projects().length }})</h3>
-      </div>
+    <!-- RIGHT: Active Projects List -->
+    <mat-card appearance="outlined" class="m3-outlined-card list-card">
+      <mat-card-content class="card-content">
+        <div class="list-card-header">
+          <h3 class="card-title title-medium">Active Projects ({{ state.projects().length }})</h3>
+        </div>
 
-      <div class="projects-items">
-        @for (project of state.projects(); track project.id) {
-          <div class="project-row" [class.archived]="!project.isActive">
-            <div class="row-left">
-              <span class="color-indicator" [style.background-color]="project.color || '#0B57D0'"></span>
-              <div class="name-info">
-                <div class="title-line">
-                  <span class="project-name">{{ project.name }}</span>
-                  @if (project.isDefault) {
-                    <span class="default-badge">Default</span>
+        <div class="projects-list">
+          @for (p of state.projects(); track p.id) {
+            <div class="project-item-row" [class.is-default]="p.isDefault">
+              <div class="project-indicator" [style.background-color]="p.color || '#0B57D0'"></div>
+
+              <div class="project-details">
+                <div class="project-name-line">
+                  <span class="p-name title-small">{{ p.name }}</span>
+                  @if (p.isDefault) {
+                    <span class="default-badge label-small">Default</span>
                   }
                 </div>
-                <span class="status-line">{{ project.isActive ? 'Active' : 'Archived' }}</span>
+                <span class="p-status body-small">{{ p.isActive ? 'Active' : 'Archived' }}</span>
+              </div>
+
+              <div class="project-row-actions">
+                @if (!p.isDefault) {
+                  <button
+                    mat-button
+                    class="action-text-btn label-large"
+                    (click)="onSetDefault(p)"
+                    aria-label="Set {{ p.name }} as default project"
+                  >
+                    Set Default
+                  </button>
+                }
+
+                <button
+                  mat-icon-button
+                  (click)="onToggleActive(p)"
+                  [matTooltip]="p.isActive ? 'Archive Project' : 'Activate Project'"
+                  [attr.aria-label]="(p.isActive ? 'Archive ' : 'Activate ') + p.name"
+                >
+                  <mat-icon>{{ p.isActive ? 'archive' : 'unarchive' }}</mat-icon>
+                </button>
+
+                @if (!p.isDefault) {
+                  <button
+                    mat-icon-button
+                    (click)="onDelete(p)"
+                    matTooltip="Delete Project"
+                    [attr.aria-label]="'Delete ' + p.name"
+                    color="warn"
+                  >
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                }
               </div>
             </div>
-
-            <div class="row-actions">
-              @if (!project.isDefault) {
-                <button mat-button class="make-default-btn" (click)="onSetDefault(project)">
-                  Set Default
-                </button>
-
-                <button mat-icon-button class="action-btn" (click)="onToggleActive(project)" [matTooltip]="project.isActive ? 'Archive' : 'Restore'">
-                  <mat-icon>{{ project.isActive ? 'archive' : 'unarchive' }}</mat-icon>
-                </button>
-
-                <button mat-icon-button class="action-btn delete" (click)="onDelete(project)" matTooltip="Delete">
-                  <mat-icon>delete_outline</mat-icon>
-                </button>
-              }
-            </div>
-          </div>
-        }
-      </div>
-    </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
   </div>
 </div>

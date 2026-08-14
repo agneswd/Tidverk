@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { AppStateService } from '../../core/app-state.service';
@@ -25,4 +25,15 @@ import { DayEditorComponent } from './day-editor/day-editor.component';
 export class MonthWorkspaceComponent {
   public state = inject(AppStateService);
   public readonly MonthViewPreference = MonthViewPreference;
+
+  public isWideScreen = signal<boolean>(
+    typeof window !== 'undefined' ? window.innerWidth >= 1600 : false
+  );
+
+  @HostListener('window:resize')
+  public onResize(): void {
+    if (typeof window !== 'undefined') {
+      this.isWideScreen.set(window.innerWidth >= 1600);
+    }
+  }
 }
