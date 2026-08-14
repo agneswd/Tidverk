@@ -1,36 +1,27 @@
-<header class="app-header window-drag-region">
-  <!-- Left: Google Style Branding matching drawer width -->
-  <div class="brand-section window-no-drag">
-    <div class="brand-logo-icon">
-      <mat-icon class="logo-icon">schedule</mat-icon>
-    </div>
-    <span class="brand-title">Dagsverk</span>
-  </div>
-
-  <!-- Center: Month Switcher + View Segmented Toggle -->
-  <div class="center-section window-no-drag">
-    <div class="nav-controls-group">
-      <button mat-icon-button class="nav-arrow-btn" (click)="state.previousMonth()" matTooltip="Previous month">
+<header class="app-top-bar" [class.is-electron]="bridge.isRunningInElectron">
+  <!-- LEFT ZONE: Month Navigation (Fixed min-width container) -->
+  <div class="top-bar-left">
+    <div class="month-navigator">
+      <button mat-icon-button (click)="state.previousMonth()" matTooltip="Previous Month (Alt+Left)" class="nav-arrow-btn">
         <mat-icon>chevron_left</mat-icon>
       </button>
 
-      <button mat-button class="month-picker-btn" [matMenuTriggerFor]="monthMenu">
-        <span class="month-title">{{ state.formattedMonthTitle() }}</span>
-        <mat-icon class="dropdown-caret">arrow_drop_down</mat-icon>
+      <button mat-button [matMenuTriggerFor]="monthMenu" class="month-selector-btn">
+        <span class="month-label">{{ state.formattedMonthTitle() }}</span>
+        <mat-icon class="dropdown-icon">arrow_drop_down</mat-icon>
       </button>
 
-      <mat-menu #monthMenu="matMenu" class="m3-month-dropdown">
-        <div class="menu-year-header" (click)="$event.stopPropagation()">
-          <button mat-icon-button (click)="onSelectYear(-1)"><mat-icon>chevron_left</mat-icon></button>
+      <mat-menu #monthMenu="matMenu" class="m3-month-menu">
+        <div class="year-selector-row">
+          <button mat-icon-button (click)="$event.stopPropagation(); onSelectYear(-1)"><mat-icon>chevron_left</mat-icon></button>
           <span class="year-num">{{ state.currentYear() }}</span>
-          <button mat-icon-button (click)="onSelectYear(1)"><mat-icon>chevron_right</mat-icon></button>
+          <button mat-icon-button (click)="$event.stopPropagation(); onSelectYear(1)"><mat-icon>chevron_right</mat-icon></button>
         </div>
         <mat-divider></mat-divider>
         <div class="months-grid">
           @for (m of monthsList; track m.num) {
             <button
               mat-menu-item
-              class="month-grid-item"
               [class.active-month]="m.num === state.currentMonth()"
               (click)="onSelectMonth(m.num)"
             >
@@ -40,67 +31,73 @@
         </div>
       </mat-menu>
 
-      <button mat-icon-button class="nav-arrow-btn" (click)="state.nextMonth()" matTooltip="Next month">
+      <button mat-icon-button (click)="state.nextMonth()" matTooltip="Next Month (Alt+Right)" class="nav-arrow-btn">
         <mat-icon>chevron_right</mat-icon>
       </button>
 
-      <button mat-stroked-button class="today-btn" (click)="state.goToToday()" matTooltip="Go to current month">
+      <button mat-stroked-button (click)="state.goToToday()" class="today-btn">
         Today
       </button>
     </div>
+  </div>
 
-    <div class="divider-vertical"></div>
-
-    <!-- Segmented View Toggle (Ledger / Calendar) -->
+  <!-- CENTER ZONE: View Toggle (Strictly Centered) -->
+  <div class="top-bar-center">
     <mat-button-toggle-group
       class="m3-view-toggle"
       [value]="state.activeView()"
-      (change)="state.setView($event.value)"
-      aria-label="View selection"
+      (change)="state.activeView.set($event.value)"
       hideSingleSelectionIndicator="true"
     >
-      <mat-button-toggle [value]="MonthViewPreference.Ledger" matTooltip="Ledger table">
-        <mat-icon class="toggle-icon">format_list_bulleted</mat-icon>
+      <mat-button-toggle [value]="MonthViewPreference.Ledger">
+        <mat-icon class="toggle-icon">table_rows</mat-icon>
         <span>Ledger</span>
       </mat-button-toggle>
-      <mat-button-toggle [value]="MonthViewPreference.Calendar" matTooltip="Calendar grid">
+      <mat-button-toggle [value]="MonthViewPreference.Calendar">
         <mat-icon class="toggle-icon">calendar_month</mat-icon>
         <span>Calendar</span>
       </mat-button-toggle>
     </mat-button-toggle-group>
   </div>
 
-  <!-- Right: Action Buttons & Frameless Window Controls -->
-  <div class="actions-section window-no-drag">
-    @if (state.missingDaysCount() > 0) {
-      <button
-        mat-flat-button
-        class="catchup-btn"
-        (click)="state.quickCatchUp()"
-        [matTooltip]="'Auto-fill ' + state.missingDaysCount() + ' unlogged workdays'"
-      >
-        <mat-icon>auto_fix_high</mat-icon>
-        <span>Catch Up ({{ state.missingDaysCount() }})</span>
-      </button>
-    }
+  <!-- RIGHT ZONE: Actions (Catch Up, Export, Theme, Window Controls) -->
+  <div class="top-bar-right">
+    <!-- Catch Up Pill (Slot-stable: visible only when missingDaysCount > 0) -->
+    <div class="catchup-slot" [class.has-unlogged]="state.missingDaysCount() > 0">
+      @if (state.missingDaysCount() > 0) {
+        <button
+          mat-flat-button
+          color="primary"
+          class="catchup-btn"
+          (click)="state.quickCatchUp()"
+          matTooltip="Auto-fill {{ state.missingDaysCount() }} unlogged past workdays with standard hours"
+        >
+          <mat-icon>auto_fix_high</mat-icon>
+          <span>Catch Up ({{ state.missingDaysCount() }})</span>
+        </button>
+      }
+    </div>
 
-    <button mat-icon-button class="action-icon-btn" (click)="state.exportExcel()" matTooltip="Export Excel report">
-      <mat-icon>file_download</mat-icon>
+    <!-- Export Excel -->
+    <button mat-icon-button (click)="state.exportExcel()" matTooltip="Export to Excel (.xlsx)">
+      <mat-icon>download</mat-icon>
     </button>
 
-    <button mat-icon-button class="action-icon-btn" (click)="state.toggleTheme()" [matTooltip]="state.isDarkTheme() ? 'Light theme' : 'Dark theme'">
+    <!-- Theme Switcher -->
+    <button mat-icon-button (click)="state.toggleTheme()" matTooltip="Toggle Dark / Light Mode">
       <mat-icon>{{ state.isDarkTheme() ? 'light_mode' : 'dark_mode' }}</mat-icon>
     </button>
 
+    <!-- Electron Frameless Window Controls -->
     @if (bridge.isRunningInElectron) {
-      <div class="window-controls">
-        <button class="win-btn min" (click)="onMinimize()" aria-label="Minimize">
+      <div class="window-controls no-drag">
+        <button class="win-btn win-min" (click)="onMinimize()" aria-label="Minimize">
           <mat-icon>remove</mat-icon>
         </button>
-        <button class="win-btn max" (click)="onMaximize()" aria-label="Maximize">
+        <button class="win-btn win-max" (click)="onMaximize()" aria-label="Maximize">
           <mat-icon>crop_square</mat-icon>
         </button>
-        <button class="win-btn close" (click)="onClose()" aria-label="Close">
+        <button class="win-btn win-close" (click)="onClose()" aria-label="Close">
           <mat-icon>close</mat-icon>
         </button>
       </div>

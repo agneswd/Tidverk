@@ -1,4 +1,16 @@
 <aside class="app-sidebar-drawer">
+  <!-- Brand Section (Top) -->
+  <div class="sidebar-brand-header">
+    <div class="brand-logo-box">
+      <mat-icon class="brand-icon">schedule</mat-icon>
+    </div>
+    <div class="brand-text">
+      <span class="brand-title">Dagsverk</span>
+      <span class="brand-tag">Work & Time</span>
+    </div>
+  </div>
+
+  <!-- Navigation Destinations -->
   <mat-nav-list class="m3-nav-list">
     @for (item of navItems; track item.route) {
       <a
@@ -9,18 +21,19 @@
         [activated]="rla.isActive"
         class="m3-nav-item"
       >
-        <span
+        <mat-icon
           matListItemIcon
-          class="material-symbols-outlined nav-icon"
+          class="nav-icon"
           [class.filled]="rla.isActive"
         >
           {{ item.icon }}
-        </span>
+        </mat-icon>
         <span matListItemTitle class="nav-title">{{ item.label }}</span>
       </a>
     }
   </mat-nav-list>
 
+  <!-- Sidebar Footer -->
   <div class="sidebar-footer">
     <mat-divider></mat-divider>
     <div class="footer-info">

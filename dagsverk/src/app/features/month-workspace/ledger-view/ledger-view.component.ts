@@ -132,6 +132,10 @@ export class LedgerViewComponent {
     return result;
   });
 
+  public formatDayNum(day: number): string {
+    return String(day).padStart(2, '0');
+  }
+
   public onRowClick(row: LedgerRow): void {
     this.state.openEditor(row.date);
   }

@@ -34,10 +34,12 @@ describe('SwedishHolidayService', () => {
     expect(service.isPublicHoliday('2026-12-26')).toBe(true); // Boxing Day
   });
 
-  it('should identify all Sundays as statutory public holidays', () => {
+  it('should identify all Sundays as statutory public holidays but return null for getHolidayName on regular Sundays', () => {
     expect(service.isPublicHoliday('2026-08-02')).toBe(true); // Sunday
+    expect(service.getHolidayName('2026-08-02')).toBe(null); // Not a named holiday
+
     expect(service.isPublicHoliday('2026-08-09')).toBe(true); // Sunday
-    expect(service.isPublicHoliday('2026-08-16')).toBe(true); // Sunday
+    expect(service.getHolidayName('2026-08-09')).toBe(null);
   });
 
   it('should recognize normal working weekdays as non-holidays', () => {

@@ -9,10 +9,11 @@ export interface SwedishHoliday {
   providedIn: 'root'
 })
 export class SwedishHolidayService {
-  private cache = new Map<number, Map<string, string>>();
+  private namedHolidaysCache = new Map<number, Map<string, string>>();
+  private allHolidaysCache = new Map<number, Set<string>>();
 
   public getHolidays(year: number): SwedishHoliday[] {
-    const map = this.getYearMap(year);
+    const map = this.getNamedHolidaysMap(year);
     const result: SwedishHoliday[] = [];
     for (const [date, name] of map.entries()) {
       result.push({ date, name });
@@ -22,12 +23,18 @@ export class SwedishHolidayService {
 
   public isPublicHoliday(dateStr: string): boolean {
     const year = parseInt(dateStr.substring(0, 4), 10);
-    return this.getYearMap(year).has(dateStr);
+    this.ensureYearCached(year);
+    return this.allHolidaysCache.get(year)!.has(dateStr);
   }
 
+  /**
+   * Returns holiday name ONLY for actual named statutory holidays.
+   * Returns null for regular Sundays.
+   */
   public getHolidayName(dateStr: string): string | null {
     const year = parseInt(dateStr.substring(0, 4), 10);
-    return this.getYearMap(year).get(dateStr) ?? null;
+    const map = this.getNamedHolidaysMap(year);
+    return map.get(dateStr) ?? null;
   }
 
   public isMajorHolidayPeriod(dateStr: string, timeStr: string): boolean {
@@ -43,43 +50,37 @@ export class SwedishHolidayService {
     return periods.some(period => target >= period.start && target < period.end);
   }
 
-  private getYearMap(year: number): Map<string, string> {
-    if (this.cache.has(year)) {
-      return this.cache.get(year)!;
+  private ensureYearCached(year: number): void {
+    if (!this.namedHolidaysCache.has(year)) {
+      this.getNamedHolidaysMap(year);
+    }
+  }
+
+  private getNamedHolidaysMap(year: number): Map<string, string> {
+    if (this.namedHolidaysCache.has(year)) {
+      return this.namedHolidaysCache.get(year)!;
     }
 
-    const map = new Map<string, string>();
+    const namedMap = new Map<string, string>();
+    const allSet = new Set<string>();
     const easter = this.calculateEasterSunday(year);
 
     // Statutory Named Holidays
-    this.addHoliday(map, `${year}-01-01`, "New Year's Day");
-    this.addHoliday(map, `${year}-01-06`, 'Epiphany');
-    this.addHoliday(map, this.offsetDate(easter, -2), 'Good Friday');
-    this.addHoliday(map, easter, 'Easter Sunday');
-    this.addHoliday(map, this.offsetDate(easter, 1), 'Easter Monday');
-    this.addHoliday(map, `${year}-05-01`, 'May Day');
-    this.addHoliday(map, this.offsetDate(easter, 39), 'Ascension Day');
-    this.addHoliday(map, this.offsetDate(easter, 49), 'Whit Sunday');
-    this.addHoliday(map, `${year}-06-06`, 'National Day');
-    this.addHoliday(map, this.saturdayOnOrAfter(year, 6, 20), 'Midsummer Day');
-    this.addHoliday(map, this.saturdayOnOrAfter(year, 10, 31), "All Saints' Day");
-    this.addHoliday(map, `${year}-12-25`, 'Christmas Day');
-    this.addHoliday(map, `${year}-12-26`, 'Boxing Day');
+    this.addNamedHoliday(namedMap, allSet, `${year}-01-01`, "New Year's Day");
+    this.addNamedHoliday(namedMap, allSet, `${year}-01-06`, 'Epiphany');
+    this.addNamedHoliday(namedMap, allSet, this.offsetDate(easter, -2), 'Good Friday');
+    this.addNamedHoliday(namedMap, allSet, easter, 'Easter Sunday');
+    this.addNamedHoliday(namedMap, allSet, this.offsetDate(easter, 1), 'Easter Monday');
+    this.addNamedHoliday(namedMap, allSet, `${year}-05-01`, 'May Day');
+    this.addNamedHoliday(namedMap, allSet, this.offsetDate(easter, 39), 'Ascension Day');
+    this.addNamedHoliday(namedMap, allSet, this.offsetDate(easter, 49), 'Whit Sunday');
+    this.addNamedHoliday(namedMap, allSet, `${year}-06-06`, 'National Day');
+    this.addNamedHoliday(namedMap, allSet, this.saturdayOnOrAfter(year, 6, 20), 'Midsummer Day');
+    this.addNamedHoliday(namedMap, allSet, this.saturdayOnOrAfter(year, 10, 31), "All Saints' Day");
+    this.addNamedHoliday(namedMap, allSet, `${year}-12-25`, 'Christmas Day');
+    this.addNamedHoliday(namedMap, allSet, `${year}-12-26`, 'Boxing Day');
 
-    // Add all Sundays
-    this.addSundays(map, year);
-
-    this.cache.set(year, map);
-    return map;
-  }
-
-  private addHoliday(map: Map<string, string>, dateStr: string, name: string): void {
-    if (!map.has(dateStr)) {
-      map.set(dateStr, name);
-    }
-  }
-
-  private addSundays(map: Map<string, string>, year: number): void {
+    // Add all Sundays to allSet (for legal public holiday status/calculations)
     const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
     const daysInYear = isLeap ? 366 : 365;
     const firstDay = new Date(Date.UTC(year, 0, 1));
@@ -87,9 +88,17 @@ export class SwedishHolidayService {
 
     for (let offset = firstSundayOffset; offset < daysInYear; offset += 7) {
       const d = new Date(Date.UTC(year, 0, 1 + offset));
-      const str = this.formatDate(d);
-      this.addHoliday(map, str, 'Sunday');
+      allSet.add(this.formatDate(d));
     }
+
+    this.namedHolidaysCache.set(year, namedMap);
+    this.allHolidaysCache.set(year, allSet);
+    return namedMap;
+  }
+
+  private addNamedHoliday(map: Map<string, string>, set: Set<string>, dateStr: string, name: string): void {
+    map.set(dateStr, name);
+    set.add(dateStr);
   }
 
   private saturdayOnOrAfter(year: number, month: number, day: number): string {

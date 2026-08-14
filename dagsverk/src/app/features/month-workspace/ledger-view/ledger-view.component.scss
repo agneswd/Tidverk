@@ -20,12 +20,12 @@
     color: var(--md-sys-color-on-surface-variant);
     background-color: var(--md-sys-color-surface-container-low);
     border-bottom: 1px solid var(--md-sys-color-divider);
-    padding: 8px 12px;
+    padding: 8px 16px;
     height: 40px;
   }
 
   td.mat-mdc-cell {
-    padding: 6px 12px;
+    padding: 6px 16px;
     font-size: 13px;
     color: var(--md-sys-color-on-surface);
     border-bottom: 1px solid var(--md-sys-color-divider);
@@ -55,7 +55,6 @@
 
   &.is-weekend {
     background-color: var(--md-sys-color-surface-container-lowest);
-    opacity: 0.75;
   }
 
   &.is-holiday {
@@ -63,9 +62,9 @@
   }
 }
 
-// Columns
+// Fixed-dimension Columns
 .col-date {
-  width: 140px;
+  width: 170px;
 }
 
 .date-cell-content {
@@ -75,18 +74,23 @@
 
   .date-pill {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
+    justify-content: center;
     gap: 4px;
-    padding: 2px 8px;
+    width: 62px;
+    height: 26px;
+    box-sizing: border-box;
     border-radius: 6px;
     background-color: var(--md-sys-color-surface-container-high);
     font-weight: 600;
     font-size: 12px;
+    flex-shrink: 0;
 
     .day-num {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--md-sys-color-on-surface);
+      font-family: 'Roboto Mono', monospace;
     }
 
     .day-name {
@@ -110,33 +114,37 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 6px;
+    padding: 0 6px;
+    height: 22px;
     border-radius: 4px;
     background-color: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-primary);
     font-size: 11px;
     font-weight: 500;
-    max-width: 130px;
+    max-width: 110px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 
     .holiday-icon {
-      font-size: 14px;
-      width: 14px;
-      height: 14px;
+      font-size: 13px;
+      width: 13px;
+      height: 13px;
     }
   }
 }
 
 .col-status {
-  width: 110px;
+  width: 120px;
 
   .status-chip {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
-    padding: 2px 8px;
+    width: 90px;
+    height: 26px;
+    box-sizing: border-box;
     border-radius: 6px;
     font-size: 12px;
     font-weight: 500;
@@ -184,11 +192,12 @@
 }
 
 .col-lunch {
-  width: 70px;
+  width: 80px;
 
   .lunch-tag {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--md-sys-color-on-surface-variant);
+    font-family: 'Roboto Mono', monospace;
   }
 }
 
@@ -198,6 +207,7 @@
   .hours-bold {
     font-weight: 600;
     color: var(--md-sys-color-on-surface);
+    font-family: 'Roboto Mono', monospace;
   }
 }
 
@@ -208,6 +218,7 @@
     font-size: 12px;
     font-weight: 600;
     color: var(--md-sys-color-primary);
+    font-family: 'Roboto Mono', monospace;
   }
 }
 
